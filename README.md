@@ -1,5 +1,7 @@
 # Token Saver
 
+![Token Saver by Osaka Research — Save 99% of tokens and context](site/og-banner.jpg)
+
 **Local token & context window engine for 11 coding agents, by [Osaka Research](https://github.com/Osaka-Research).**
 Sandboxed tool execution, SQLite FTS5 indexing, and session continuity — cutting input token burn and context bloat by up to **99%** with zero telemetry.
 
