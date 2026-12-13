@@ -254,7 +254,7 @@ export const OUT_FILES: readonly string[] = [
 ].slice().sort();
 // D-RN-REPO-1: npm provenance rejects a publish (E422) unless repository.url names the source repo. This is the
 // `npm pkg fix` form, so check-npm-tarball.mjs's "npm pkg fix is a no-op" gate still holds.
-const REPOSITORY = { type: "git", url: "git+https://github.com/Osaka-Research/token-vault.git" };
+const REPOSITORY = { type: "git", url: "git+https://github.com/Osaka-Research/token-saver.git" };
 const OUT_PACKAGE_KEYS: readonly string[] = ["bin", "bugs", "description", "engines", "exports", "files", "homepage", "keywords", "license", "main", "name", "omp", "pi", "repository", "type", "version"];
 const PI_KEYS: readonly string[] = ["extensions", "skills"];
 const OMP_KEYS: readonly string[] = ["extensions"];

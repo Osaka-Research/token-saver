@@ -60,7 +60,7 @@ function rootOrNull(adapter: UninstallInput["adapter"], env: NodeJS.ProcessEnv):
 
 // Step 2. marketplace/extension: delete the resolved tree. plugin: delete <DATA_ROOT>/plugins/<agent>, which holds
 // `current`, the kept rollback generation and any in-flight fetch dir. config-entry and in-process installs: the
-// dir is not one token-vault created, so report it by hand (D-M5-U1-3, D-M5-U7-2).
+// dir is not one token-saver created, so report it by hand (D-M5-U1-3, D-M5-U7-2).
 function removeCache(adapter: UninstallInput["adapter"], env: NodeJS.ProcessEnv, configDir: string): UpgradeChangeRow {
   switch (adapter.installMode) {
     case "marketplace":
@@ -98,7 +98,7 @@ interface OwnEntry {
   file: string;
   key: string;                         // top-level key whose value is rewritten
   shown: string;                       // key path shown in the area cell
-  drop(value: unknown): unknown;       // the value without token-vault's own entry
+  drop(value: unknown): unknown;       // the value without token-saver's own entry
   has(value: unknown): boolean;
 }
 
@@ -116,7 +116,7 @@ function ownEntries(agent: AgentId, env: NodeJS.ProcessEnv): OwnEntry[] {
   const home = requireHomeDir(env);
   const mcp = OWN_MCP_ENTRY[agent];
   if (mcp !== undefined) {
-    // The own entry sits at key = [top, ...inner, own] (zcode: mcp.servers.token-vault, D-HF-ZCODE-SHAPE-1).
+    // The own entry sits at key = [top, ...inner, own] (zcode: mcp.servers.token-saver, D-HF-ZCODE-SHAPE-1).
     const top = mcp.key[0];
     const inner = mcp.key.slice(1, -1);
     const own = mcp.key[mcp.key.length - 1];

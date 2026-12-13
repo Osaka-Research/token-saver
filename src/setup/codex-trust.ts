@@ -2,7 +2,7 @@
 // Codex 0.164.0 runs a hooks.json hook only when config.toml holds
 // [hooks.state."<codexHome>/hooks.json:<snake_event>:<group>:<handler>"] trusted_hash = "sha256:<hex>".
 // The hex is sha256 of the sorted-key JSON {event_name, matcher?, hooks:[{...handler, async:false}]}; checked against
-// currentHash from `codex app-server` hooks/list (D-HA-CODEX-TRUST-1). Only token-vault's own handlers are trusted.
+// currentHash from `codex app-server` hooks/list (D-HA-CODEX-TRUST-1). Only token-saver's own handlers are trusted.
 import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
@@ -65,7 +65,7 @@ export function codexHomeFromReply(out: string): string | undefined {
 export function askCodexHome(env: Record<string, string | undefined>): string | undefined {
   const bin = whichBin("codex", env);
   if (!bin) return undefined;
-  const input = JSON.stringify({ id: 1, method: "initialize", params: { clientInfo: { name: "token-vault-setup", version: "2.0.0" } } }) + "\n";
+  const input = JSON.stringify({ id: 1, method: "initialize", params: { clientInfo: { name: "token-saver-setup", version: "2.0.0" } } }) + "\n";
   // D-TRUST-KEYDIR-2: app-server may exit with an empty stdout when stdin closes at once (seen on macOS); ask again.
   for (let i = 0; i < ASK_TRIES; i++) {
     const r = spawnShim(bin, ["app-server"], env, { input, encoding: "utf8", timeout: ASK_TIMEOUT_MS });
@@ -201,7 +201,7 @@ export function askPluginHooks(env: Record<string, string | undefined>, pluginId
         else if (m.id === 2) finish(pluginHooksFromReply(m, pluginId));
       }
     });
-    send({ id: 1, method: "initialize", params: { clientInfo: { name: "token-vault-setup", version: "2.0.0" } } });
+    send({ id: 1, method: "initialize", params: { clientInfo: { name: "token-saver-setup", version: "2.0.0" } } });
   });
 }
 
@@ -245,10 +245,10 @@ export function pluginTrustEntries(hooks: PluginHook[], doc?: unknown): [readonl
   });
 }
 
-/** The plugin id Codex gives our package (`codex plugin add token-vault@token-vault`). */
+/** The plugin id Codex gives our package (`codex plugin add token-saver@token-saver`). */
 export const CODEX_PLUGIN_ID = `${SERVER_KEY}@${SERVER_KEY}`;
 /** The one-line fix both doctors print when Codex lists our plugin hooks untrusted. */
-export const CODEX_UNTRUSTED_FIX = "run: token-vault setup";
+export const CODEX_UNTRUSTED_FIX = "run: token-saver setup";
 /** D-1483-CODEX-UPDATE-1: Codex hashes the whole plugin bundle (plugin_fingerprint.rs), so each plugin update lists our
  *  hooks "modified". The detail then names the native Codex step before our fix line. */
 const CODEX_MODIFIED_STEP = 'Codex asks to approve plugin hooks again after each plugin update: type /hooks in Codex or restart Codex and pick "Trust all and continue", or ';
@@ -263,5 +263,5 @@ export function untrustedPluginHooksDetail(hooks: PluginHook[]): string | undefi
   for (const h of bad) counts.set(h.status, (counts.get(h.status) ?? 0) + 1);
   const words = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const state = words.length === 1 ? words[0][0] : `${words.map(([w]) => w).join(" or ")} (${words.map(([w, n]) => `${n} ${w}`).join(", ")})`;
-  return `codex lists ${bad.length} of ${hooks.length} token-vault plugin hooks ${state}, so they do not run; ${counts.has("modified") ? CODEX_MODIFIED_STEP : ""}${CODEX_UNTRUSTED_FIX}`;
+  return `codex lists ${bad.length} of ${hooks.length} token-saver plugin hooks ${state}, so they do not run; ${counts.has("modified") ? CODEX_MODIFIED_STEP : ""}${CODEX_UNTRUSTED_FIX}`;
 }

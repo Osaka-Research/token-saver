@@ -1,7 +1,7 @@
 // ADR-0026 decision 11 (O4, D-OMP-SETUP-1): OMP 18.20.0 imports user MCP servers from ~/.claude.json only when the
 // `claude` user source is on: `enabledProviders` in <OMP agent dir>/config.yml names `claude`, `*` or `all`, or
 // CLAUDE_CONFIG_DIR is set; `disabledProviders: [claude]` wins [src capability/index.ts:51-60,419-429,
-// discovery/claude.ts:65-69,86-99]. When it imports a `token-vault` server, OMP's own denylist
+// discovery/claude.ts:65-69,86-99]. When it imports a `token-saver` server, OMP's own denylist
 // `disabledServers` in <OMP agent dir>/mcp.json keeps that second server off [doc docs/mcp-config.md:96,433-448].
 // Setup adds our name only in that case; uninstall drops only our name. The OMP agent dir is <OMP config root>/agent
 // (ompAgentDirOf, #1415 D-OMP-STORE-PATH-1); PI_CODING_AGENT_DIR never selects these files.
@@ -62,7 +62,7 @@ export function yamlTopList(text: string, key: string): string[] {
   return out;
 }
 
-/** True when OMP would import a `token-vault` MCP server from ~/.claude.json and run it next to our extension. */
+/** True when OMP would import a `token-saver` MCP server from ~/.claude.json and run it next to our extension. */
 export function ompImportsUs(files: OmpImportFiles, env: Record<string, string | undefined>): boolean {
   const config = readText(files.config) ?? "";
   if (yamlTopList(config, DISABLED_PROVIDERS).includes(CLAUDE_PROVIDER)) return false;

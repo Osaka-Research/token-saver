@@ -12,7 +12,7 @@ export function installExitGuard(opts: { onShutdown: () => void; isTTY: boolean 
     opts.onShutdown();
     const sigtermTimer = setTimeout(() => {
       // §4 step 4: the default SIGTERM handler should have exited by now; this module does not re-send it.
-      console.error("token-vault: still running " + EXIT_SIGTERM_MS + " ms after SIGTERM");
+      console.error("token-saver: still running " + EXIT_SIGTERM_MS + " ms after SIGTERM");
     }, EXIT_SIGTERM_MS);
     const sigkillTimer = setTimeout(() => {
       process.kill(process.pid, "SIGKILL");

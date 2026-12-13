@@ -9,7 +9,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(Bash|PowerShell|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__plugin_token-vault_token-vault__ctx_.*|mcp__.*)$"
+        "matcher": "^(Bash|PowerShell|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__plugin_token-saver_token-saver__ctx_.*|mcp__.*)$"
       }
     ],
     "PostToolUseFailure": [
@@ -21,7 +21,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(Bash|PowerShell|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__plugin_token-vault_token-vault__ctx_.*|mcp__.*)$"
+        "matcher": "^(Bash|PowerShell|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__plugin_token-saver_token-saver__ctx_.*|mcp__.*)$"
       }
     ],
     "PreToolUse": [
@@ -33,7 +33,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(Bash|PowerShell|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__plugin_token-vault_token-vault__ctx_.*)$"
+        "matcher": "^(Bash|PowerShell|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__plugin_token-saver_token-saver__ctx_.*)$"
       }
     ],
     "SessionStart": [

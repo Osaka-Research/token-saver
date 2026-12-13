@@ -1,4 +1,4 @@
-// D-NI-GEMINI-GATE-1: conditions under which gemini-cli 0.66.0 has the token-vault extension installed but runs none of
+// D-NI-GEMINI-GATE-1: conditions under which gemini-cli 0.66.0 has the token-saver extension installed but runs none of
 // its hooks (live, temp HOME, fake model; `gemini extensions list` showed the extension enabled in each case):
 //   - hooksConfig.enabled=false in the merged settings (system > workspace > user > system defaults), bundle key "hooksConfig.enabled";
 //   - our hook command named in hooksConfig.disabled (union of the scopes);
@@ -60,7 +60,7 @@ export function geminiSettingsGate(env: Env, home: string, cwd: string): string 
   const srcs = sources(env, home, cwd);
   for (const s of srcs) {
     if (hostConfigValueAt(s.doc, ["admin", "extensions", "enabled"]) === false) {
-      return `${s.file}: admin.extensions.enabled is false, so gemini loads no extension and runs no token-vault hook; an administrator must change it`;
+      return `${s.file}: admin.extensions.enabled is false, so gemini loads no extension and runs no token-saver hook; an administrator must change it`;
     }
   }
   let winner: Source | undefined;
@@ -71,7 +71,7 @@ export function geminiSettingsGate(env: Env, home: string, cwd: string): string 
   for (const s of srcs) {
     const off = hostConfigValueAt(s.doc, ["hooksConfig", "disabled"]);
     const own = Array.isArray(off) ? off.find(ownHookEntry) : undefined;
-    if (own !== undefined) return `${s.file}: hooksConfig.disabled lists the token-vault hook (${own}), so gemini skips it; remove that entry`;
+    if (own !== undefined) return `${s.file}: hooksConfig.disabled lists the token-saver hook (${own}), so gemini skips it; remove that entry`;
   }
   return undefined;
 }

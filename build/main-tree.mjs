@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import path from "node:path";
 import { writeHashes } from "./hash.mjs";
 
-const SERVER_KEY = "token-vault";
+const SERVER_KEY = "token-saver";
 const PLUGIN_DIR = path.join("plugins", "claude-code");
 const PLUGIN_SOURCE = "./plugins/claude-code";
 const CLAUDE_MARKETPLACE = path.join(".claude-plugin", "marketplace.json");

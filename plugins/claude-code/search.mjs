@@ -4,7 +4,7 @@ import{createRequire as __cmRequire}from"node:module";if(typeof process.getBuilt
 import { basename as basename3 } from "node:path";
 
 // src/core/contracts/constants.ts
-var SERVER_KEY = "token-vault";
+var SERVER_KEY = "token-saver";
 var TOOL_ORDER = Object.freeze(["ctx_execute", "ctx_batch", "ctx_index", "ctx_search", "ctx_resume", "ctx_stats", "ctx_doctor", "ctx_upgrade", "ctx_purge"]);
 function prefixToolNames(text, prefix) {
   if (prefix === "") return text;
@@ -200,8 +200,8 @@ var RUN_SESSION_PREFIX = "mcp:";
 var HOST_SESSION_ENV = Object.freeze({ "claude-code": "CLAUDE_CODE_SESSION_ID" });
 var HOST_SESSION_META = Object.freeze({ zcode: "session_id" });
 var NODE_MIN = "24.15.0";
-var DATA_ROOT = "~/.token-vault";
-var DATA_DIR_ENV = "TOKEN_VAULT_DATA_DIR";
+var DATA_ROOT = "~/.token-saver";
+var DATA_DIR_ENV = "TOKEN_SAVER_DATA_DIR";
 var REQUIRE_SECURITY_ENV = "CONTEXT_MODE_REQUIRE_SECURITY";
 var AGENT_FILE_EXT = ".md";
 var PROJECT_PLUGIN_SCOPES = Object.freeze(["local", "project"]);
@@ -217,7 +217,7 @@ function readHintEvery(raw) {
 var MCP_HINT_EVERY = readHintEvery(process.env.CTX_MCP_HINT_EVERY);
 var MAX_NEST_DEPTH = 32;
 var SHARED_SKILLS_DIR = Object.freeze([".agents", "skills"]);
-var DENY_PREFIX = "token-vault: ";
+var DENY_PREFIX = "token-saver: ";
 var DENY_WHAT = Object.freeze({
   curl: "This curl/wget call",
   http: "This inline HTTP call",
@@ -231,9 +231,9 @@ var DENY_INTENT_DEFAULT = "state what you need";
 var DENY_EXEC_TOOL = "ctx_execute";
 var DENY_WEBFETCH_TOOLS = Object.freeze(["ctx_index", "ctx_search"]);
 var USER_DENY_REASON_PREFIX = "Blocked by security policy: matches deny pattern ";
-var USER_ASK_REASON_PREFIX = "token-vault: this call matches your ask rule ";
-var POLICY_UNREADABLE_LINE = "token-vault: your deny rules could not be read. Fix: run ctx_doctor.";
-var PARSE_ERROR_DENY_LINE = "token-vault: could not parse this command; it may be blocked by your own rules. Run it through ctx_execute instead.";
+var USER_ASK_REASON_PREFIX = "token-saver: this call matches your ask rule ";
+var POLICY_UNREADABLE_LINE = "token-saver: your deny rules could not be read. Fix: run ctx_doctor.";
+var PARSE_ERROR_DENY_LINE = "token-saver: could not parse this command; it may be blocked by your own rules. Run it through ctx_execute instead.";
 var HOOK_FAIL_TOOL_KEYS = Object.freeze(["tool_name", "toolName", "tool"]);
 var HOOK_FAIL_EVENT_KEYS = Object.freeze(["hook_event_name", "hookEventName", "type"]);
 var HOOK_FAIL_INPUT_KEYS = Object.freeze(["tool_input", "toolArgs", "input", "args"]);
@@ -259,7 +259,7 @@ var BOUNDED_UNLESS_VERBOSE = Object.freeze(["cp", "mv", "rm"]);
 var VERBOSE_FLAGS = Object.freeze(["-v", "--verbose"]);
 var JQ_WHITELIST = Object.freeze({ identity: ".", length: "length", pipeLength: "| length", fieldSep: "." });
 var DENY_WEBFETCH_JOIN = ", then ";
-var POLICY_UNREADABLE_WARNING = "token-vault: your deny rules could not be read, so they are not applied. Fix: run ctx_doctor.";
+var POLICY_UNREADABLE_WARNING = "token-saver: your deny rules could not be read, so they are not applied. Fix: run ctx_doctor.";
 var NEVER_DENY_HOSTS = Object.freeze(["claude.ai", "claude.site", "claudeusercontent.com"]);
 var CURL_COMMANDS = Object.freeze(["curl", "wget"]);
 var CURL_SILENT_FLAGS = Object.freeze({ curl: { short: "s", long: "--silent" }, wget: { short: "q", long: "--quiet" } });
@@ -335,7 +335,7 @@ var STATS_WAYS = Object.freeze([
 ]);
 var STATS_INDEX_TOOLS = Object.freeze(["ctx_index", "ctx_search"]);
 var PURGE_SCOPES = Object.freeze(["session", "source", "project"]);
-var RELEASE_REPO_URL = "https://github.com/Osaka-Research/token-vault.git";
+var RELEASE_REPO_URL = "https://github.com/Osaka-Research/token-saver.git";
 var DOCTOR_CHECK_ORDER = Object.freeze(["D1", "D2", "D3", "D4", "D5", "D5b", "D6", "D7", "D8", "D9", "D10", "D11"]);
 var DOCTOR_LABEL = Object.freeze({
   D1: "version",
@@ -473,9 +473,9 @@ var HOOK_HOST_FILE = Object.freeze({
   codex: { root: "home", file: [".codex", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
   gemini: { root: "plugin", file: ["hooks", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: false },
   qwen: { root: "plugin", file: ["hooks", "qwen.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
-  "copilot-cli": { root: "home", file: [".copilot", "hooks", "token-vault.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeoutSec", matcher: false },
-  vscode: { root: "home", file: [".copilot", "hooks", "token-vault-vscode.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeout", matcher: false },
-  kiro: { root: "home", file: [".kiro", "hooks", "token-vault.json"], key: ["hooks"], shape: "kiro", timeoutKey: "timeout", matcher: false },
+  "copilot-cli": { root: "home", file: [".copilot", "hooks", "token-saver.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeoutSec", matcher: false },
+  vscode: { root: "home", file: [".copilot", "hooks", "token-saver-vscode.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeout", matcher: false },
+  kiro: { root: "home", file: [".kiro", "hooks", "token-saver.json"], key: ["hooks"], shape: "kiro", timeoutKey: "timeout", matcher: false },
   zcode: { root: "home", file: [".zcode", "cli", "config.json"], key: ["hooks", "events"], shape: "zcode", timeoutKey: "timeoutMs", matcher: true },
   pi: null,
   opencode: null,
@@ -487,18 +487,18 @@ var KIRO_TOOL_MATCHERS = Object.freeze([["@mcp", "mcp"], ["shell", "shell"]]);
 var CODEX_FEATURES_HOOKS_KEY = Object.freeze(["features", "hooks"]);
 var DB_SIBLING_SUFFIXES = Object.freeze(["", DB_WAL_SUFFIX, DB_SHM_SUFFIX]);
 var UPGRADE_HOST_COMMAND = Object.freeze({
-  "claude-code": "claude plugin marketplace update token-vault && claude plugin update token-vault@token-vault",
-  codex: "codex plugin marketplace upgrade token-vault",
-  gemini: "gemini extensions update token-vault",
-  qwen: "qwen extensions update token-vault",
+  "claude-code": "claude plugin marketplace update token-saver && claude plugin update token-saver@token-saver",
+  codex: "codex plugin marketplace upgrade token-saver",
+  gemini: "gemini extensions update token-saver",
+  qwen: "qwen extensions update token-saver",
   pi: "pi update --extensions",
-  omp: "omp plugin upgrade token-vault",
+  omp: "omp plugin upgrade token-saver",
   // ADR-0026 decision 4: OMP native update
   opencode: "opencode plugin update",
-  "copilot-cli": "npm i -g token-vault && token-vault setup --agents copilot-cli",
-  vscode: "npm i -g token-vault && token-vault setup --agents vscode",
-  kiro: "npm i -g token-vault && token-vault setup --agents kiro",
-  zcode: "npm i -g token-vault && token-vault setup --agents zcode"
+  "copilot-cli": "npm i -g token-saver && token-saver setup --agents copilot-cli",
+  vscode: "npm i -g token-saver && token-saver setup --agents vscode",
+  kiro: "npm i -g token-saver && token-saver setup --agents kiro",
+  zcode: "npm i -g token-saver && token-saver setup --agents zcode"
 });
 var V1_SCRIPT_NAMES = Object.freeze([
   "afteragentresponse.mjs",
@@ -526,7 +526,7 @@ var V1_CODEX_SCRIPT_NAMES = Object.freeze([
   "stop.mjs"
 ]);
 var V1_CACHE_HEAL_EXTS = Object.freeze([".mjs", ".sh"]);
-var V1_PI_PACKAGE = "npm:token-vault";
+var V1_PI_PACKAGE = "npm:token-saver";
 var OPENCODE_CACHE_HOME_SEGS = Object.freeze([".cache"]);
 var CLAUDE_CONFIG_DIR_ENV = "CLAUDE_CONFIG_DIR";
 var CODEX_HOME_ENV = "CODEX_HOME";
@@ -553,28 +553,28 @@ var V1_PATH_SEPS = Object.freeze(["/", "\\"]);
 var HOST_SEP_TOKEN = "${/}";
 var HOOK_SCRIPT_SEPS = Object.freeze([...V1_PATH_SEPS, HOST_SEP_TOKEN]);
 var V1_REASON = Object.freeze({
-  hook: "old token-vault hook entry: command contains token-vault and an old script name or token-vault hook",
-  cacheHealHook: "old token-vault cache-heal SessionStart hook entry",
-  cacheHealFile: "old token-vault cache-heal script file",
-  statusLine: "old token-vault statusLine (token-vault statusline): report only, never removed",
-  mcpEntry: "old token-vault MCP entry mcpServers.token-vault",
-  codexHook: "old token-vault Codex hook entry: token-vault hook codex or hooks/codex/<event>.mjs",
-  codexToml: "old token-vault config.toml [mcp_servers.token-vault*] section",
-  hookFile: "old token-vault hook file token-vault.json (runs token-vault hook)",
-  vscodeMcp: "old token-vault MCP entry servers.token-vault in .vscode/mcp.json: report only, never removed",
-  kiroHook: "old Kiro hook entry: command contains token-vault and an old script name or token-vault hook",
-  kiroAgentFile: "old token-vault Kiro agent file agents/*.json with name token-vault",
-  kiroSteering: "old token-vault Kiro steering doc .kiro/steering/KIRO.md: manual review, report only, never removed",
-  piNpm: "old token-vault Pi package npm:token-vault",
-  opencodePlugin: "old token-vault OpenCode plugin spec token-vault",
-  piGit: "old token-vault Pi entry git:github.com/Osaka-Research/token-vault@release: ctx_upgrade replaces it with npm:token-vault@latest",
-  opencodeGit: "old token-vault OpenCode entry git+https://github.com/Osaka-Research/token-vault.git#release: ctx_upgrade replaces it with token-vault@latest",
-  zcodeHook: "old token-vault ZCode hook entry: command contains token-vault hook",
-  dataDir: "old token-vault data dir <agent home>/token-vault/",
-  dataDirShared: "old token-vault data dir ~/.gemini/token-vault/: delete only after a prompt (Antigravity shares it)",
-  dataRoot: "old token-vault content under ~/.token-vault/",
-  tmpFile: "old token-vault temp file token-vault-* under the OS temp dir: report only, safe to keep",
-  projectLink: "token-vault path in the project reached through a link: report only, upgrade keeps it as is and never follows a link"
+  hook: "old token-saver hook entry: command contains token-saver and an old script name or token-saver hook",
+  cacheHealHook: "old token-saver cache-heal SessionStart hook entry",
+  cacheHealFile: "old token-saver cache-heal script file",
+  statusLine: "old token-saver statusLine (token-saver statusline): report only, never removed",
+  mcpEntry: "old token-saver MCP entry mcpServers.token-saver",
+  codexHook: "old token-saver Codex hook entry: token-saver hook codex or hooks/codex/<event>.mjs",
+  codexToml: "old token-saver config.toml [mcp_servers.token-saver*] section",
+  hookFile: "old token-saver hook file token-saver.json (runs token-saver hook)",
+  vscodeMcp: "old token-saver MCP entry servers.token-saver in .vscode/mcp.json: report only, never removed",
+  kiroHook: "old Kiro hook entry: command contains token-saver and an old script name or token-saver hook",
+  kiroAgentFile: "old token-saver Kiro agent file agents/*.json with name token-saver",
+  kiroSteering: "old token-saver Kiro steering doc .kiro/steering/KIRO.md: manual review, report only, never removed",
+  piNpm: "old token-saver Pi package npm:token-saver",
+  opencodePlugin: "old token-saver OpenCode plugin spec token-saver",
+  piGit: "old token-saver Pi entry git:github.com/Osaka-Research/token-saver@release: ctx_upgrade replaces it with npm:token-saver@latest",
+  opencodeGit: "old token-saver OpenCode entry git+https://github.com/Osaka-Research/token-saver.git#release: ctx_upgrade replaces it with token-saver@latest",
+  zcodeHook: "old token-saver ZCode hook entry: command contains token-saver hook",
+  dataDir: "old token-saver data dir <agent home>/token-saver/",
+  dataDirShared: "old token-saver data dir ~/.gemini/token-saver/: delete only after a prompt (Antigravity shares it)",
+  dataRoot: "old token-saver content under ~/.token-saver/",
+  tmpFile: "old token-saver temp file token-saver-* under the OS temp dir: report only, safe to keep",
+  projectLink: "token-saver path in the project reached through a link: report only, upgrade keeps it as is and never follows a link"
 });
 var UPGRADE_REPORT_ONLY_REASONS = Object.freeze([V1_REASON.statusLine, V1_REASON.vscodeMcp, V1_REASON.dataDirShared, V1_REASON.tmpFile, V1_REASON.kiroSteering, V1_REASON.piGit, V1_REASON.opencodeGit, V1_REASON.projectLink]);
 var UPGRADE_KEEP_ASIDE_REASONS = Object.freeze([V1_REASON.dataDir, V1_REASON.dataRoot]);
@@ -615,14 +615,14 @@ var DOCTOR_NOTE_PREFIXES = Object.freeze([
   DOCTOR_URL_LINE,
   DOCTOR_RULES_LINE
 ]);
-var ISSUE_REPO_SLUG = "Osaka-Research/token-vault";
+var ISSUE_REPO_SLUG = "Osaka-Research/token-saver";
 var ISSUE_FORM_FILE = "agent-report.yml";
 var ISSUE_GUIDE_URL = `https://github.com/${ISSUE_REPO_SLUG}/blob/main/.github/AGENT_ISSUE.md`;
 var ISSUE_AGENT_RULES = Object.freeze([
-  'Search for the same problem first: `gh issue list -R Osaka-Research/token-vault --state all --search "<check id or error>"`. When one matches, add your facts there as a comment.',
+  'Search for the same problem first: `gh issue list -R Osaka-Research/token-saver --state all --search "<check id or error>"`. When one matches, add your facts there as a comment.',
   "File one bug per issue.",
   "Call the `ctx_doctor` tool and paste its full output unchanged in the `ctx-report` field.",
-  "Give the versions: token-vault, the agent, the OS and arch, and Node.",
+  "Give the versions: token-saver, the agent, the OS and arch, and Node.",
   "Write numbered repro steps that start from a fresh project (`mktemp -d`) and the agent's own install command.",
   "Give the exact command and its exact output in a fenced code block.",
   "Say what you expected and what happened instead.",
@@ -654,18 +654,18 @@ var DOCTOR_ENV_NAMES = Object.freeze([
 var DOCTOR_PATH_TOOLS = Object.freeze(["node", "git", "sh"]);
 var DOCTOR_SECRET_WORDS = Object.freeze(["token", "secret", "password", "apikey", "api_key", "authorization", "bearer"]);
 var NATIVE_INSTALL = Object.freeze({
-  "claude-code": ["claude plugin marketplace add Osaka-Research/token-vault", "claude plugin install token-vault@token-vault"],
-  codex: ["codex plugin marketplace add Osaka-Research/token-vault", "codex plugin add token-vault@token-vault"],
-  gemini: ["gemini extensions install https://github.com/Osaka-Research/token-vault"],
-  qwen: ["qwen extensions install https://github.com/Osaka-Research/token-vault:token-vault"],
-  opencode: ["opencode plugin add token-vault"],
-  pi: ["pi install npm:token-vault"],
-  omp: ["omp plugin install token-vault"],
+  "claude-code": ["claude plugin marketplace add Osaka-Research/token-saver", "claude plugin install token-saver@token-saver"],
+  codex: ["codex plugin marketplace add Osaka-Research/token-saver", "codex plugin add token-saver@token-saver"],
+  gemini: ["gemini extensions install https://github.com/Osaka-Research/token-saver"],
+  qwen: ["qwen extensions install https://github.com/Osaka-Research/token-saver:token-saver"],
+  opencode: ["opencode plugin add token-saver"],
+  pi: ["pi install npm:token-saver"],
+  omp: ["omp plugin install token-saver"],
   // ADR-0026 decision 4: OMP native install
-  "copilot-cli": ["npm i -g token-vault", "token-vault setup --agents copilot-cli"],
-  vscode: ["npm i -g token-vault", "token-vault setup --agents vscode"],
-  kiro: ["npm i -g token-vault", "token-vault setup --agents kiro"],
-  zcode: ["zcode plugins marketplace add Osaka-Research/token-vault", "zcode plugins install token-vault@token-vault"]
+  "copilot-cli": ["npm i -g token-saver", "token-saver setup --agents copilot-cli"],
+  vscode: ["npm i -g token-saver", "token-saver setup --agents vscode"],
+  kiro: ["npm i -g token-saver", "token-saver setup --agents kiro"],
+  zcode: ["zcode plugins marketplace add Osaka-Research/token-saver", "zcode plugins install token-saver@token-saver"]
 });
 var ISSUE_FORM_URL = `https://github.com/${ISSUE_REPO_SLUG}/issues/new?template=${ISSUE_FORM_FILE}`;
 
@@ -674,7 +674,7 @@ import { randomUUID } from "node:crypto";
 import { dirname as dirname4, join as join7 } from "node:path";
 
 // src/adapters/claude-code.ts
-var TOOL_NAME_PREFIX = "mcp__plugin_token-vault_token-vault__";
+var TOOL_NAME_PREFIX = "mcp__plugin_token-saver_token-saver__";
 var SHELL_TOOL_NAMES = Object.freeze(["Bash", "PowerShell"]);
 var POWERSHELL_TOOL = "PowerShell";
 var SHELL_CANONICAL = "Bash";
@@ -887,7 +887,7 @@ function encode(ev, d, _extra) {
 }
 
 // src/adapters/codex.ts
-var TOOL_NAME_PREFIX2 = "mcp__token_vault__";
+var TOOL_NAME_PREFIX2 = "mcp__token_saver__";
 var CODEX_SOURCES = { startup: "startup", resume: "resume", clear: "clear", compact: "compact", fork: "resume" };
 var STOP_EVENT = "Stop";
 var EMPTY = { stdout: "", exitCode: 0 };
@@ -904,7 +904,7 @@ function encode2(ev, d, _extra) {
 }
 
 // src/adapters/gemini.ts
-var TOOL_NAME_PREFIX3 = "mcp_token-vault_";
+var TOOL_NAME_PREFIX3 = "mcp_token-saver_";
 var GEMINI_EVENTS = {
   SessionStart: "SessionStart",
   BeforeAgent: "UserPromptSubmit",
@@ -916,7 +916,7 @@ var GEMINI_SOURCES = { startup: "startup", resume: "resume", clear: "clear" };
 var HINT_EVENTS = ["SessionStart", "UserPromptSubmit", "PostToolUse"];
 var DENY_EVENTS = ["UserPromptSubmit", "PreToolUse"];
 var EMPTY2 = { stdout: "", exitCode: 0 };
-var GEMINI_REPLACE_LEAD = "the tool ran and succeeded; token-vault indexed its full output, and this is the part that answers the call:\n";
+var GEMINI_REPLACE_LEAD = "the tool ran and succeeded; token-saver indexed its full output, and this is the part that answers the call:\n";
 function own(p, key) {
   return Object.hasOwn(p, key) ? p[key] : void 0;
 }
@@ -1045,7 +1045,7 @@ function encode3(ev, d, _extra) {
 }
 
 // src/adapters/qwen.ts
-var TOOL_NAME_PREFIX4 = "mcp__token-vault__";
+var TOOL_NAME_PREFIX4 = "mcp__token-saver__";
 var QWEN_SOURCES = { startup: "startup", resume: "resume", clear: "clear", compact: "compact" };
 var NATIVE_TO_CANONICAL2 = {
   run_shell_command: "Bash",
@@ -1072,7 +1072,7 @@ function encode4(ev, d, _extra) {
 }
 
 // src/adapters/copilot-cli.ts
-var TOOL_NAME_PREFIX5 = "token-vault-";
+var TOOL_NAME_PREFIX5 = "token-saver-";
 var NATIVE_EVENTS = {
   sessionStart: { event: "SessionStart", casing: "camel", failure: false },
   userPromptSubmitted: { event: "UserPromptSubmit", casing: "camel", failure: false },
@@ -1181,7 +1181,7 @@ function encode5(ev, d, _extra) {
 }
 
 // src/adapters/vscode.ts
-var TOOL_NAME_PREFIX6 = "mcp_token-vault_";
+var TOOL_NAME_PREFIX6 = "mcp_token-saver_";
 var VSCODE_EVENTS = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PreCompact"];
 var MCP_PREFIX2 = "mcp_";
 var MCP_SEP2 = "_";
@@ -1304,8 +1304,8 @@ function encode6(ev, d, _extra) {
 }
 
 // src/adapters/kiro.ts
-var TOOL_NAME_PREFIX7 = "mcp_token_vault_";
-var LEGACY_TOOL_NAME_PREFIX = "mcp_token-vault_";
+var TOOL_NAME_PREFIX7 = "mcp_token_saver_";
+var LEGACY_TOOL_NAME_PREFIX = "mcp_token-saver_";
 var KIRO_EVENTS = {
   SessionStart: "SessionStart",
   agentSpawn: "SessionStart",
@@ -1376,8 +1376,8 @@ function encode7(ev, d, _extra) {
 }
 
 // src/adapters/zcode.ts
-var TOOL_NAME_PREFIX8 = "mcp__token-vault__";
-var PLUGIN_TOOL_NAME_PREFIX = "mcp__plugin_token-vault_token-vault__";
+var TOOL_NAME_PREFIX8 = "mcp__token-saver__";
+var PLUGIN_TOOL_NAME_PREFIX = "mcp__plugin_token-saver_token-saver__";
 var ZCODE_SOURCES = { startup: "startup", resume: "resume", clear: "clear", compact: "compact" };
 var TWINS = { hook_event_name: "hookEventName", session_id: "sessionId" };
 var FAILURE_EVENT3 = "PostToolUseFailure";
@@ -1623,7 +1623,7 @@ var ADAPTERS = Object.freeze([
     compactSummary: "none",
     hookTimeoutMs: HOOK_TIMEOUT_MS,
     denyChannel: "deny-reason",
-    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-vault.json" },
+    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-saver.json" },
     skillChannel: { kind: "home-dir", path: ".copilot/skills" },
     // ADR-0020
     decode: decode5,
@@ -1643,7 +1643,7 @@ var ADAPTERS = Object.freeze([
     compactSummary: "none",
     hookTimeoutMs: HOOK_TIMEOUT_MS,
     denyChannel: "deny-reason",
-    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-vault-vscode.json" },
+    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-saver-vscode.json" },
     skillChannel: { kind: "home-dir", path: ".agents/skills" },
     // ADR-0020, D-HQ-COPILOT-NAMES-3: Copilot CLI owns ~/.copilot/skills
     decode: decode6,
@@ -1662,7 +1662,7 @@ var ADAPTERS = Object.freeze([
     compactSummary: "none",
     hookTimeoutMs: HOOK_TIMEOUT_MS,
     denyChannel: "hint-only",
-    hookChannel: { kind: "home-file", path: ".kiro/hooks/token-vault.json" },
+    hookChannel: { kind: "home-file", path: ".kiro/hooks/token-saver.json" },
     skillChannel: { kind: "home-dir", path: ".kiro/skills" },
     // ADR-0020
     decode: decode7,
@@ -1766,7 +1766,7 @@ function getAdapter(id) {
 
 // src/core/contracts/errors.ts
 var ERROR_TEXT = Object.freeze({
-  NODE_TOO_OLD: "TokenVault needs Node 24.15.0 or newer; you have <v>. Fix: nvm install 24, or install it from https://nodejs.org.",
+  NODE_TOO_OLD: "Token Saver needs Node 24.15.0 or newer; you have <v>. Fix: nvm install 24, or install it from https://nodejs.org.",
   // #1328 D-NODE-OLD-1
   NO_SQLITE: "node:sqlite failed to load. Fix: run ctx_doctor.",
   DB_GONE: "context.db is gone and its WAL file is still in place. Fix: run ctx_doctor once; it keeps the WAL file in a dated folder and starts a new index.",
@@ -1786,7 +1786,7 @@ var ERROR_TEXT = Object.freeze({
   SPAWN_FAILED: "Failed to start the process: <detail>. Fix: check the command and PATH.",
   DB_CORRUPT: "context.db failed integrity_check. Fix: run ctx_doctor.",
   SCHEMA_STALE: "context.db schema is version <found>, expected <want>. Fix: run ctx_doctor.",
-  NO_GIT_DIR: "No git repository at <path>. Fix: run token-vault inside a git repository.",
+  NO_GIT_DIR: "No git repository at <path>. Fix: run token-saver inside a git repository.",
   NO_HOME: "Env var <name> is not set. Fix: set <name> to your home directory.",
   PLUGIN_ROOT_MISSING: "Plugin root for <agent> not found at <path>. Fix: run ctx_upgrade.",
   // impl/07 §1 Errors
@@ -5737,13 +5737,13 @@ var TOOL_DESCRIPTIONS = Object.freeze({
   ctx_index: 'Example: `ctx_index({path:"docs/api.md"})`. Required: one of path, content, url.\nStores content so it can be searched later: a local file or folder (nested .gitignore files are respected), raw text, or a URL, which is fetched and converted to Markdown. Use it for documentation or large files you will query more than once, then use ctx_search instead of reading the content again. Returns the source label and how many chunks were stored.',
   ctx_search: 'Example: `ctx_search({queries:["auth middleware"]})`. Required: queries.\nSearches content stored with ctx_index and earlier sandbox output in this project. Memory files such as AGENTS.md are searched too. Pass several queries in one call. By default it searches the current worktree; set `scope` to `project` for all worktrees or `session` for this session only. Results from the current session rank first, then by relevance, ranked with measurably better recall than plain keyword search. Set `sort` to `timeline` for oldest-first order across this session, prior sessions and memory, paged with `after`; `offset` is for relevance order only. Set `source` to `decision` to search only rows where the user answered a question. Every hit names its source. Set `source` with queries `[""]` to read that source whole, in order, a full page per call; `More:` gives the next `offset`. When nothing matches, the reply states the scope and how many sources are indexed.',
   ctx_resume: "Example: `ctx_resume({})`. Required: none.\nReturns a summary of up to 2 KB for this session: the last task and user request, files changed, open errors, and search terms for ctx_search. A large row is shown as a pointer line instead of its full text; call `ctx_resume(seq: N)` with that line's number to read the full row. Call it with no `seq` to get the state block on demand. Use it after the conversation was compacted or resumed, before you repeat earlier work.",
-  ctx_stats: "Example: `ctx_stats({})`. Required: none.\nReports the bytes token-vault kept out of the chat: a text report (bars, per tool, per agent) and a Markdown table. Show the text block to the user unchanged, in a code block. Use it when the user asks what it saved.",
-  ctx_doctor: "Example: `ctx_doctor({})`. Required: none.\nChecks this token-vault install and reports a table with one row per check: version, Node and node:sqlite, host config and hooks for this agent, MCP connection, project and worktree, database health, index contents, and hook timing. Each failed row names its cause, the fix and a docs link. Use it when the user asks whether token-vault works, or after a token-vault error. Run each Fix first, then call ctx_doctor again. If a FAIL stays, show the user the report file it names (it holds paths and environment details) and ask before you run the printed gh issue command.\n",
-  ctx_upgrade: "Example: `ctx_upgrade({})`. Required: none.\nUpdates token-vault to the latest release for this agent and rewrites only token-vault's own entries in the host config. User entries and user settings such as hook timeouts are kept, and old entries are erased. Returns a table of what changed and whether a restart is needed. Use it only when the user asks to update token-vault.",
+  ctx_stats: "Example: `ctx_stats({})`. Required: none.\nReports the bytes token-saver kept out of the chat: a text report (bars, per tool, per agent) and a Markdown table. Show the text block to the user unchanged, in a code block. Use it when the user asks what it saved.",
+  ctx_doctor: "Example: `ctx_doctor({})`. Required: none.\nChecks this token-saver install and reports a table with one row per check: version, Node and node:sqlite, host config and hooks for this agent, MCP connection, project and worktree, database health, index contents, and hook timing. Each failed row names its cause, the fix and a docs link. Use it when the user asks whether token-saver works, or after a token-saver error. Run each Fix first, then call ctx_doctor again. If a FAIL stays, show the user the report file it names (it holds paths and environment details) and ask before you run the printed gh issue command.\n",
+  ctx_upgrade: "Example: `ctx_upgrade({})`. Required: none.\nUpdates token-saver to the latest release for this agent and rewrites only token-saver's own entries in the host config. User entries and user settings such as hook timeouts are kept, and old entries are erased. Returns a table of what changed and whether a restart is needed. Use it only when the user asks to update token-saver.",
   ctx_purge: 'Example: `ctx_purge({source:"old-docs"})`. Required: one of session, source, project.\nDeletes stored data: one session, one indexed source, or everything stored for this project. This cannot be undone. Use it only when the user asks to forget or reset data.'
 });
-var READ_DENY_TEMPLATE = 'token-vault: {size}-byte file, over the one-read limit. Run ctx_execute(language, code, file="{path}") and print only the answer.';
-var READ_DENY_RANGE_TEMPLATE = `token-vault: {size}-byte file, over the one-read limit. Read "{path}" in parts with offset and limit, or sed -n '1,200p'.`;
+var READ_DENY_TEMPLATE = 'token-saver: {size}-byte file, over the one-read limit. Run ctx_execute(language, code, file="{path}") and print only the answer.';
+var READ_DENY_RANGE_TEMPLATE = `token-saver: {size}-byte file, over the one-read limit. Read "{path}" in parts with offset and limit, or sed -n '1,200p'.`;
 
 // src/core/policy/read-deny.ts
 var SIZE = "{size}";

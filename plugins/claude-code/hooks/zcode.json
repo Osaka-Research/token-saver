@@ -11,7 +11,7 @@
               "type": "command"
             }
           ],
-          "matcher": "^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__token-vault__ctx_.*)$"
+          "matcher": "^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__token-saver__ctx_.*)$"
         }
       ],
       "PreToolUse": [
@@ -23,7 +23,7 @@
               "type": "command"
             }
           ],
-          "matcher": "^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__token-vault__ctx_.*)$"
+          "matcher": "^(Bash|Read|Grep|WebFetch|Write|Edit|NotebookEdit|mcp__token-saver__ctx_.*)$"
         }
       ],
       "SessionStart": [

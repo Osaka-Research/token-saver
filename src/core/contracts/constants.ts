@@ -1,7 +1,7 @@
 // impl/01 §3, impl/00 §3.2, TECH-SPEC §11, DECISIONS-r9. Every constant lives here; no other module writes these literals.
 import type { AgentId } from "./agents.js";
 
-export const SERVER_KEY = "token-vault"; // TECH-SPEC §3.8 rule 3
+export const SERVER_KEY = "token-saver"; // TECH-SPEC §3.8 rule 3
 export const TOOL_ORDER = Object.freeze(["ctx_execute","ctx_batch","ctx_index","ctx_search","ctx_resume","ctx_stats","ctx_doctor","ctx_upgrade","ctx_purge"] as const); // PRD §8, Q3b
 /** D-HL-NAMES-1: a fixed hook text with each own tool name as the host calls it (prefix + name), by split/join. */
 export function prefixToolNames(text: string, prefix: string): string {
@@ -20,7 +20,7 @@ export const STATE_BUDGET = 2048; // ADR-0009 §4
 export const RESUME_CAP = 2048; // ADR-0009, GP6
 export const REPORT_CAP = 4096; // ADR-0014
 export const POINTER_MIN = 640; // ADR-0009 §4
-export const STATE_CLOSE_TAG = "</token_vault_state>"; // impl/06 §3 block close line
+export const STATE_CLOSE_TAG = "</token_saver_state>"; // impl/06 §3 block close line
 export const INDEX_WRITE_CHUNK = 1048576; // PRD §4
 export const SYNC_INDEX_MAX_BYTES = 65536; // DECISIONS-r9 F1
 // D-M7-SV-1: the PostToolUse replace path has its own sizes, separate from OUTPUT_CAP (which stays the cap for
@@ -142,7 +142,7 @@ export const DECAY_X1000: readonly number[] = Object.freeze([
   250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,
   250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,
 ]);
-export const COMPACT_POINTER_LINE = 'token-vault: earlier work of this session is in ctx_resume (state block) and ctx_search(scope:"session", sort:"timeline").'; // DECISIONS-r6 D6; byte-stable
+export const COMPACT_POINTER_LINE = 'token-saver: earlier work of this session is in ctx_resume (state block) and ctx_search(scope:"session", sort:"timeline").'; // DECISIONS-r6 D6; byte-stable
 export const RRF_K = 60; // ADR-0009 §8.3/§9, DECISIONS-r7 R1, DECISIONS-r9 M20
 export const SEARCH_P95_MS = 30; // ADR-0009 §9, DECISIONS-r7 R5
 // D-CR3-HANDLE-1: a source handle is SOURCE_ID_PREFIX plus at most this many base-36 digits (parseSourceHandle).
@@ -237,8 +237,8 @@ export const HOST_SESSION_META: Readonly<Partial<Record<string, string>>> = Obje
 
 // Runtime
 export const NODE_MIN = "24.15.0"; // S-NODE
-export const DATA_ROOT = "~/.token-vault"; // PRD §4; the store module expands "~"
-export const DATA_DIR_ENV = "TOKEN_VAULT_DATA_DIR"; // #1318 D-DATA-DIR-ENV-1: set and not empty, it replaces DATA_ROOT for every read and write
+export const DATA_ROOT = "~/.token-saver"; // PRD §4; the store module expands "~"
+export const DATA_DIR_ENV = "TOKEN_SAVER_DATA_DIR"; // #1318 D-DATA-DIR-ENV-1: set and not empty, it replaces DATA_ROOT for every read and write
 export const INTERNAL_ERROR_LINE = "Internal error. Fix: run ctx_doctor."; // impl/11 §5 step 7d, §7 table
 export const REQUIRE_SECURITY_ENV = "CONTEXT_MODE_REQUIRE_SECURITY"; // v1 issue #468; DECISIONS-r9 E2
 
@@ -308,7 +308,7 @@ export const SHARED_SKILLS_DIR = Object.freeze([".agents", "skills"] as const);
 //   DENY_RUN_HERE_LINE
 //   DENY_TOOL_LABEL + row.toolNamePrefix + tool name
 //   {"language":"shell","code":<cmd>,"intent":<description or DENY_INTENT_DEFAULT>}
-export const DENY_PREFIX = "token-vault: ";
+export const DENY_PREFIX = "token-saver: ";
 export const DENY_WHAT: Readonly<Record<"curl" | "http" | "build" | "webfetch", string>> = Object.freeze({
   curl: "This curl/wget call", http: "This inline HTTP call", build: "This build command", webfetch: "WebFetch",
 });
@@ -321,9 +321,9 @@ export const DENY_EXEC_TOOL = "ctx_execute"; // curl/http/build alternative
 export const DENY_WEBFETCH_TOOLS = Object.freeze(["ctx_index", "ctx_search"] as const);
 
 export const USER_DENY_REASON_PREFIX = "Blocked by security policy: matches deny pattern "; // impl/08 §6.1 step 3, v1 text verbatim; + pattern
-export const USER_ASK_REASON_PREFIX = "token-vault: this call matches your ask rule "; // D-1465-CC-ASK-1; + pattern
-export const POLICY_UNREADABLE_LINE = "token-vault: your deny rules could not be read. Fix: run ctx_doctor."; // DECISIONS-r9 E2
-export const PARSE_ERROR_DENY_LINE = "token-vault: could not parse this command; it may be blocked by your own rules. Run it through ctx_execute instead."; // impl/08 §6.1 step 5b, Q4
+export const USER_ASK_REASON_PREFIX = "token-saver: this call matches your ask rule "; // D-1465-CC-ASK-1; + pattern
+export const POLICY_UNREADABLE_LINE = "token-saver: your deny rules could not be read. Fix: run ctx_doctor."; // DECISIONS-r9 E2
+export const PARSE_ERROR_DENY_LINE = "token-saver: could not parse this command; it may be blocked by your own rules. Run it through ctx_execute instead."; // impl/08 §6.1 step 5b, Q4
 
 // D-HNE-GUARD-1: a hook never errors. On any internal failure it exits 0 with a valid decision for its host, built from
 // this table with no store access: own ctx_* tools and tools that cannot flood the context are allowed; shell, large
@@ -373,7 +373,7 @@ export const JQ_WHITELIST: Readonly<{ identity: "."; length: "length"; pipeLengt
 // (BASH/GREP/READ/MCP_HINT, HINT_KEY) are retired: D-M7-RR-2, DECISIONS-r10 (2).
 export const TOOL_PREFIX_SLOT = "{prefix}";
 export const DENY_WEBFETCH_JOIN = ", then "; // "Tool: <p>ctx_index, then <p>ctx_search"
-export const POLICY_UNREADABLE_WARNING = "token-vault: your deny rules could not be read, so they are not applied. Fix: run ctx_doctor."; // E2, flag unset (stderr)
+export const POLICY_UNREADABLE_WARNING = "token-saver: your deny rules could not be read, so they are not applied. Fix: run ctx_doctor."; // E2, flag unset (stderr)
 // ADR-0008 item 6, #1006/#945: WebFetch to these hosts (or a subdomain) is never denied (claude.ai artifacts).
 export const NEVER_DENY_HOSTS = Object.freeze(["claude.ai", "claude.site", "claudeusercontent.com"] as const);
 
@@ -458,8 +458,8 @@ export const UNITS_ANCESTOR_FACTOR = 8; // D-UNITS-BOUND-1: ancestor copies per 
 export const RECALL_QUERY_MAX_TERMS = 64;
 export const RECALL_UNIT_CANDIDATES = 64; // r3-ledger: line units read per recall query (one ranked FTS query)
 export const RECALL_SEEN_META_PREFIX = "recall_seen:"; // meta key + session id: JSON seq list already injected
-export const RECALL_OPEN_TAG = "<token_vault_recall>";
-export const RECALL_CLOSE_TAG = "</token_vault_recall>";
+export const RECALL_OPEN_TAG = "<token_saver_recall>";
+export const RECALL_CLOSE_TAG = "</token_saver_recall>";
 export const RECALL_KEY = "recall"; // (B) onceKey of the recall hint (the seen list, not a marker, stops repeats)
 // §4.3 step 3 text; {prefix} is row.toolNamePrefix so it names the platform tool (GP6/hint-names-platform-tool, D-M3-H2-2).
 export const RESUME_HINT = "This session may have run before. Call {prefix}ctx_resume for a summary of what happened.";
@@ -468,7 +468,7 @@ export const RUN_WRAPPER_FILE = "run.mjs"; // §4.5 step 3 case B, D-M3-arch-3: 
 export const RUN_WRAPPER_NODE = "node"; // case B wrapper command head
 // ADR-0016 case B deny reason (drafts.md deny-subagent-run, D-M3-F-7): the subagent has Bash and no ctx tools,
 // so the reason names only the run.mjs line the encoder puts above it, never a ctx_* tool.
-export const SUBAGENT_RUN_DENY = "token-vault: This command sends its body into the conversation.\nRun the command on the line above with Bash instead. It runs the same command in the same folder, indexes the full output and prints only the part that matches your intent, with the same exit code.";
+export const SUBAGENT_RUN_DENY = "token-saver: This command sends its body into the conversation.\nRun the command on the line above with Bash instead. It runs the same command in the same folder, indexes the full output and prints only the part that matches your intent, with the same exit code.";
 export const AGENT_ARG = "--agent"; // hook entry argv flag (impl/09 §5.2 step 1)
 
 // M4 tools-session (impl/06 §2-§6; DEVIATIONS D-M4-arch-3..5). impl/06 gives these as exact reply texts,
@@ -515,7 +515,7 @@ export const STATS_MS_PER_MINUTE = 60_000;
 export const STATS_MINUTES_PER_HOUR = 60;
 export const STATS_HOURS_PER_DAY = 24;
 export const STATS_CLOCK_DIGITS = 2;
-export const STATS_REPORT_TITLE = "token-vault stats";
+export const STATS_REPORT_TITLE = "token-saver stats";
 export const STATS_EMPTY_LINES = Object.freeze([
   "Ready. Your savings show up here after the first tool call.",
   "Large outputs from ctx_execute, ctx_batch and ctx_index stay in the",
@@ -550,7 +550,7 @@ export const STATS_WAYS = Object.freeze([
 ] as const);
 export const STATS_INDEX_TOOLS: readonly string[] = Object.freeze(["ctx_index", "ctx_search"]);
 // D-STATS-FIX-1 (11): the funnel link carries UTM; the repo line reads ISSUE_REPO_SLUG (one place for the org move).
-export const STATS_FOOTER_URL = "https://osaka-research.github.io/token-vault/";
+export const STATS_FOOTER_URL = "https://osaka-research.github.io/token-saver/";
 
 // ctx_purge (impl/06 §6)
 export const PURGE_SCOPES = Object.freeze(["session", "source", "project"] as const);
@@ -570,7 +570,7 @@ export const DECISION_OPTION_KEY = "option"; // rule 2: journal key of an option
 export const DECISION_LABEL_JOIN = " | "; // rule 1: multi-select labels
 
 // ctx_doctor D1 / ctx_upgrade release source (impl/07 §5 D1, ADR-0011; DEVIATIONS D-M5-arch-5)
-export const RELEASE_REPO_URL = "https://github.com/Osaka-Research/token-vault.git"; // D1: git ls-remote --tags; ctx_upgrade: git clone of release
+export const RELEASE_REPO_URL = "https://github.com/Osaka-Research/token-saver.git"; // D1: git ls-remote --tags; ctx_upgrade: git clone of release
 export const RELEASE_BRANCH = "release"; // CI build output only (PRD §6)
 export const BUNDLE_SHA_DEFINE = "__CTX_BUNDLE_SHA__"; // the one esbuild `define` key the release build sets to the commit sha
 declare const __CTX_BUNDLE_SHA__: string | undefined;
@@ -630,14 +630,14 @@ export const GIT_LS_REMOTE_TAG_ARGS: readonly string[] = Object.freeze(["--tags"
 export const RELEASE_TAG_PATTERN = "v*"; // release tags: v1.0.169, v2.0.0-next.32
 export const RELEASE_TAG_REF_PREFIX = "refs/tags/v"; // ls-remote ref of a release tag; the rest is the version
 export const D1_GIT_CHECK_FIX = `git ls-remote --tags --refs ${RELEASE_REPO_URL} "${RELEASE_TAG_PATTERN}"`; // UNKNOWN: check by hand
-export const D1_NPM_CHECK_FIX = "npm view token-vault dist-tags"; // UNKNOWN with git missing: check by hand
-export const D1_REGISTRY_URL = "https://registry.npmjs.org/-/package/token-vault/dist-tags"; // {"latest":..,"next":..}
+export const D1_NPM_CHECK_FIX = "npm view token-saver dist-tags"; // UNKNOWN with git missing: check by hand
+export const D1_REGISTRY_URL = "https://registry.npmjs.org/-/package/token-saver/dist-tags"; // {"latest":..,"next":..}
 export const D1_PRERELEASE_SEP = "-"; // 2.0.0-next.26: the text after "-" up to "." is the dist-tag
 export const D1_DEFAULT_TAG = "latest"; // a version with no prerelease part
 export const GIT_LS_REMOTE = "ls-remote"; // git ls-remote --tags --refs <RELEASE_REPO_URL> v*
 // #1328 D-NODE-OLD-1: one text for cli, server (ctx_doctor D2), hook and setup; errors.ts NODE_TOO_OLD is the same line.
 export const D2_NODE_FIX = `nvm install ${NODE_MIN.split(".")[0]}, or install it from https://nodejs.org`;
-export function D2_NODE_DETAIL(version: string): string { return `TokenVault needs Node ${NODE_MIN} or newer; you have ${version}`; }
+export function D2_NODE_DETAIL(version: string): string { return `Token Saver needs Node ${NODE_MIN} or newer; you have ${version}`; }
 export const D2_SQLITE_DETAIL = "node:sqlite failed to load";
 export const D2_SQLITE_FIX = "run ctx_doctor";
 export function D2_BUN_DETAIL(version: string): string { return `running under Bun ${version}`; }
@@ -649,8 +649,8 @@ export function D5_NO_FIXTURE_DETAIL(agent: string): string { return `no recorde
 export const D5B_DETAIL = "both Claude Code hooks and VS Code chat.useClaudeHooks are active for this repo";
 export const D5B_FIX = "disable chat.useClaudeHooks or the Claude Code hooks block";
 // D-1494-OC119-BARE-NATIVE-1: OpenCode loads every plugin list entry; the native entry and our package dir load the hooks twice.
-export function D5B_OPENCODE_DETAIL(file: string, entry: string): string { return `OpenCode loads token-vault twice: the native plugin entry and ${entry} in ${file}, so every hook fires twice`; }
-export const D5B_OPENCODE_FIX = "run: token-vault setup (it keeps the native entry and drops the package dir entry)";
+export function D5B_OPENCODE_DETAIL(file: string, entry: string): string { return `OpenCode loads token-saver twice: the native plugin entry and ${entry} in ${file}, so every hook fires twice`; }
+export const D5B_OPENCODE_FIX = "run: token-saver setup (it keeps the native entry and drops the package dir entry)";
 export const VSCODE_CLAUDE_HOOKS_SETTING = "chat.useClaudeHooks"; // D5b
 export const VSCODE_SETTINGS_FILE = "settings.json"; // <repo>/.vscode/settings.json (D5b)
 export const D6_UNKNOWN_DETAIL = "no clientInfo or protocolVersion on the request"; // UNKNOWN, never FAIL
@@ -660,17 +660,17 @@ export const D7_FIX = "restart the agent in the correct directory";
 export function D7_NO_PROJECT_DETAIL(kind: string): string { return `Project source ${kind} is missing`; } // D-1410-DOCTOR-NO-PROJECT-1
 export const DOCTOR_NEEDS_PROJECT_DETAIL = "runs once the project resolves; D7 names the project source"; // D-1410-DOCTOR-NO-PROJECT-1
 export function D8_STALE_SCHEMA_DETAIL(got: number, want: number): string { return `stale schema (v${got}, expected v${want})`; }
-// D-1425-D8-NEWER-1 (#1425): user_version above SCHEMA_VERSION means a newer token-vault wrote the db and this copy is
+// D-1425-D8-NEWER-1 (#1425): user_version above SCHEMA_VERSION means a newer token-saver wrote the db and this copy is
 // the older one (e.g. an npm global install next to the Codex plugin). The store never downgrades (impl/02 §184), so
 // D8 names this copy; its own update or remove brings both copies to one version. The db stays as it is.
 export interface DbSelf { bundleDir: string; version?: string; sha?: string; }
 const selfLabel = (self: DbSelf): string => `${self.version === undefined ? "" : ` ${self.version}`}${self.sha === undefined ? "" : ` (${self.sha.slice(0, 7)})`}`;
 export function D8_NEWER_SCHEMA_DETAIL(got: number, want: number, self?: DbSelf): string {
   const copy = self === undefined ? "this copy" : `this copy${selfLabel(self)} at ${self.bundleDir}`;
-  return `context.db is v${got} from a newer token-vault; ${copy} reads v${want}, your data stays as it is`;
+  return `context.db is v${got} from a newer token-saver; ${copy} reads v${want}, your data stays as it is`;
 }
 export function D8_NEWER_SCHEMA_FIX(self?: DbSelf): string {
-  return `update or remove the older token-vault${self === undefined ? "" : ` at ${self.bundleDir}`} with its own install command, then restart the agent`;
+  return `update or remove the older token-saver${self === undefined ? "" : ` at ${self.bundleDir}`} with its own install command, then restart the agent`;
 }
 export const D8_INTEGRITY_DETAIL = "integrity_check failed";
 export const D8_INTEGRITY_FIX = "doctor will heal context.db on the next run";
@@ -696,14 +696,14 @@ export function JOURNAL_SKIPPED_LINE(cause: string): string { return `Journal ro
 export function D9_INDEX_DETAIL(sources: number, chunks: number): string { return `${sources} sources, ${chunks} chunks indexed`; }
 
 // Plugin root and git-checkout upgrade (impl/07 §1, §6; ADR-0010, ADR-0011).
-export const PLUGIN_CACHE_DIR_NAME = "cache"; // ~/.claude/plugins/cache/<marketplace>/token-vault (HOST_CONFIG_DIR_NAME, HOST_PLUGINS_DIR_NAME)
-export const PLUGIN_MARKETPLACE_NAME = "token-vault"; // ADR-0011 install: token-vault@token-vault
+export const PLUGIN_CACHE_DIR_NAME = "cache"; // ~/.claude/plugins/cache/<marketplace>/token-saver (HOST_CONFIG_DIR_NAME, HOST_PLUGINS_DIR_NAME)
+export const PLUGIN_MARKETPLACE_NAME = "token-saver"; // ADR-0011 install: token-saver@token-saver
 export const DATA_PLUGINS_DIR_NAME = "plugins"; // <DATA_ROOT>/plugins/<agent>/{current,<sha>}
 export const PLUGIN_CURRENT_LINK = "current"; // symlink to the active version dir
 export const PLUGIN_ROLLBACK_GENERATIONS = 1; // impl/07 §6 step 4d: one kept previous dir
 export const RELEASE_SUMS_FILE = "SHA256SUMS"; // impl/07 §6 step 4b
 export const GIT_REMOTE_NAME = "origin";
-export const EXTENSIONS_DIR_NAME = "extensions"; // Gemini/Qwen: <agent home>/extensions/token-vault
+export const EXTENSIONS_DIR_NAME = "extensions"; // Gemini/Qwen: <agent home>/extensions/token-saver
 // Agent home dir segments under $HOME (ADR-0011 table; impl/07 §3 `home`). VS Code is project scope (<project>/.vscode).
 export const AGENT_HOME_DIR: Readonly<Record<AgentId, readonly string[]>> = Object.freeze({
   "claude-code": [".claude"], codex: [".codex"], gemini: [".gemini"], qwen: [".qwen"], "copilot-cli": [".copilot"],
@@ -737,7 +737,7 @@ export const UPGRADE_FETCH_DIR_PREFIX = ".fetch-"; // <DATA_ROOT>/plugins/<agent
 export const SUMS_LINE_SEP = "  "; // SHA256SUMS line: "<hex>  <relative/path>" (impl/13 §4)
 export const SUMS_HASH_ALGORITHM = "sha256";
 export const UPGRADE_CONFIG_AREA = "host config"; // uninstall step 3 when no own entry exists
-export const UPGRADE_OWN_ENTRY = "token-vault entry"; // uninstall step 3 "before" cell
+export const UPGRADE_OWN_ENTRY = "token-saver entry"; // uninstall step 3 "before" cell
 export const UPGRADE_CACHE_BY_HAND = "remove the release dir by hand: its place is your choice"; // config-entry installs (D-M5-U1-3)
 export const GIT_NO_PROMPT_ENV: Readonly<Record<string, string>> = Object.freeze({ GIT_TERMINAL_PROMPT: "0" }); // never wait on a credential prompt
 // D-M7-CI-1: a git child gets core.autocrlf=false by env (argv stays as the spec), so clone bytes match SHA256SUMS.
@@ -807,7 +807,7 @@ export const UNSUPPORTED_HOSTS: readonly UnsupportedHost[] = Object.freeze([
   unsupported({ id: "jetbrains-copilot", name: "JetBrains Copilot", clientNames: ["jetbrains client", "intellij idea", "pycharm"], envVars: ["IDEA_INITIAL_DIRECTORY"],
     pluginPaths: [], configDirs: [".config/JetBrains"], binaries: [], source: "v1.0.169:src/adapters/client-map.ts:23-25; detect.ts:213,600" }),
 ]);
-export const SUPPORTED_AGENTS_DOCS_URL = "https://github.com/Osaka-Research/token-vault/blob/main/docs/install/README.md";
+export const SUPPORTED_AGENTS_DOCS_URL = "https://github.com/Osaka-Research/token-saver/blob/main/docs/install/README.md";
 export const D3_ROOT_FIX_JOIN = " or ";
 export function D3_ROOT_FIX(installs: readonly { key: string; scope: string }[]): string {
   return `remove the extra install: ${installs.map((i) => `claude plugin uninstall ${i.key} --scope ${i.scope}`).join(D3_ROOT_FIX_JOIN)}`;
@@ -823,9 +823,9 @@ export const HOOK_HOST_FILE: Readonly<Record<AgentId, {
   codex: { root: "home", file: [".codex", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
   gemini: { root: "plugin", file: ["hooks", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: false },
   qwen: { root: "plugin", file: ["hooks", "qwen.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
-  "copilot-cli": { root: "home", file: [".copilot", "hooks", "token-vault.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeoutSec", matcher: false },
-  vscode: { root: "home", file: [".copilot", "hooks", "token-vault-vscode.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeout", matcher: false },
-  kiro: { root: "home", file: [".kiro", "hooks", "token-vault.json"], key: ["hooks"], shape: "kiro", timeoutKey: "timeout", matcher: false },
+  "copilot-cli": { root: "home", file: [".copilot", "hooks", "token-saver.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeoutSec", matcher: false },
+  vscode: { root: "home", file: [".copilot", "hooks", "token-saver-vscode.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeout", matcher: false },
+  kiro: { root: "home", file: [".kiro", "hooks", "token-saver.json"], key: ["hooks"], shape: "kiro", timeoutKey: "timeout", matcher: false },
   zcode: { root: "home", file: [".zcode", "cli", "config.json"], key: ["hooks", "events"], shape: "zcode", timeoutKey: "timeoutMs", matcher: true },
   pi: null,
   opencode: null,
@@ -921,24 +921,24 @@ export const UPGRADE_DATA_DELETED = "user data deleted"; // uninstall step 4 wit
 // D-R44-UPGRADE-NATIVE-1 (#1309, host audit pi-2 qwen-1 codex-2): ctx_upgrade prints each agent's own update command.
 // No agent clones a branch: the agent's own updater (or npm for the setup-route agents) fetches the latest release.
 export const UPGRADE_HOST_COMMAND: Readonly<Record<AgentId, string>> = Object.freeze({
-  "claude-code": "claude plugin marketplace update token-vault && claude plugin update token-vault@token-vault",
-  codex: "codex plugin marketplace upgrade token-vault",
-  gemini: "gemini extensions update token-vault",
-  qwen: "qwen extensions update token-vault",
+  "claude-code": "claude plugin marketplace update token-saver && claude plugin update token-saver@token-saver",
+  codex: "codex plugin marketplace upgrade token-saver",
+  gemini: "gemini extensions update token-saver",
+  qwen: "qwen extensions update token-saver",
   pi: "pi update --extensions",
-  omp: "omp plugin upgrade token-vault", // ADR-0026 decision 4: OMP native update
+  omp: "omp plugin upgrade token-saver", // ADR-0026 decision 4: OMP native update
   opencode: "opencode plugin update",
-  "copilot-cli": "npm i -g token-vault && token-vault setup --agents copilot-cli",
-  vscode: "npm i -g token-vault && token-vault setup --agents vscode",
-  kiro: "npm i -g token-vault && token-vault setup --agents kiro",
-  zcode: "npm i -g token-vault && token-vault setup --agents zcode",
+  "copilot-cli": "npm i -g token-saver && token-saver setup --agents copilot-cli",
+  vscode: "npm i -g token-saver && token-saver setup --agents vscode",
+  kiro: "npm i -g token-saver && token-saver setup --agents kiro",
+  zcode: "npm i -g token-saver && token-saver setup --agents zcode",
 });
 // D-1482-OC1-UPDATE-1 (#1482): OpenCode 1.19 (opencode-ai 1.19.6) updates a plugin with `plugin <module> --global --force`;
 // its `plugin update` installs the npm package `update`. The 1.19 loader calls `server`, so the entry knows the line.
-export const OPENCODE1_UPDATE_COMMAND = "opencode plugin token-vault --global --force";
+export const OPENCODE1_UPDATE_COMMAND = "opencode plugin token-saver --global --force";
 // Old install forms, kept so uninstall and doctor still find and remove them (ADR-0011 Pi and OpenCode rows).
-export const PI_GIT_PACKAGE = "git:github.com/Osaka-Research/token-vault@release"; // old Pi git entry (uninstall removes it)
-export const OPENCODE_GIT_SPEC = "git+https://github.com/Osaka-Research/token-vault.git#release"; // old OpenCode git entry (uninstall removes it)
+export const PI_GIT_PACKAGE = "git:github.com/Osaka-Research/token-saver@release"; // old Pi git entry (uninstall removes it)
+export const OPENCODE_GIT_SPEC = "git+https://github.com/Osaka-Research/token-saver.git#release"; // old OpenCode git entry (uninstall removes it)
 
 // v1 footprint names (ADR-0011 "v1 cleanup"; impl/07 §3). Script names are the v1 hooks/**/*.mjs event scripts.
 export const V1_SCRIPT_NAMES = Object.freeze([
@@ -946,18 +946,18 @@ export const V1_SCRIPT_NAMES = Object.freeze([
   "posttooluse.mjs", "precompact.mjs", "precompress.mjs", "pretooluse.mjs", "sessionend.mjs", "sessionstart.mjs",
   "stop.mjs", "userpromptsubmit.mjs",
 ] as const);
-export const V1_HOOK_COMMAND = "token-vault hook";
-export const V1_CODEX_HOOK_COMMAND = "token-vault hook codex";
+export const V1_HOOK_COMMAND = "token-saver hook";
+export const V1_CODEX_HOOK_COMMAND = "token-saver hook codex";
 export const V1_CODEX_HOOKS_DIR = Object.freeze(["hooks", "codex"] as const); // path segments of hooks/codex/<event>.mjs
 // #1364 D-1364-CODEX-V1-SCRIPT-1: the only scripts v1.0.169 shipped under hooks/codex/ and wrote into hooks.json
 // (v1 src/adapters/codex/index.ts LEGACY_HOOK_PATH_SUFFIXES). Any other .mjs there is the user's own hook.
 export const V1_CODEX_SCRIPT_NAMES = Object.freeze([
   "pretooluse.mjs", "posttooluse.mjs", "sessionstart.mjs", "precompact.mjs", "userpromptsubmit.mjs", "stop.mjs",
 ] as const);
-export const V1_CACHE_HEAL_NAME = "token-vault-cache-heal"; // hooks/token-vault-cache-heal.{mjs,sh}
+export const V1_CACHE_HEAL_NAME = "token-saver-cache-heal"; // hooks/token-saver-cache-heal.{mjs,sh}
 export const V1_CACHE_HEAL_EXTS = Object.freeze([".mjs", ".sh"] as const);
-export const V1_STATUSLINE_COMMAND = "token-vault statusline"; // report only, never removed
-export const V1_PI_PACKAGE = "npm:token-vault";
+export const V1_STATUSLINE_COMMAND = "token-saver statusline"; // report only, never removed
+export const V1_PI_PACKAGE = "npm:token-saver";
 // D-R38-PI-D4-1: Pi's managed npm dir <agentDir>/npm/node_modules/<name> (package-manager.js getManagedNpmInstallPath).
 export const PI_NPM_DIR = "npm";
 export const PI_NODE_MODULES_DIR = "node_modules";
@@ -965,26 +965,26 @@ export const PI_PACKAGE_JSON_FILE = "package.json";
 export const PI_LIST_COMMAND = "pi list"; // D-R38-PI-CMD-1: Pi's own command that lists installed packages
 // ADR-0026 decision 7 (D-OMP-DOCTOR-1): OMP's own plugin verbs and the host-limit info lines of the support matrix.
 export const OMP_LIST_COMMAND = "omp plugin list";
-export const OMP_ENABLE_COMMAND = "omp plugin enable token-vault";
+export const OMP_ENABLE_COMMAND = "omp plugin enable token-saver";
 export const OMP_MIN_VERSION = "14.7.0"; // first OMP with systemPrompt: string[] (ADR-0026 decision 15)
 export const OMP_FLOOR_INFO = (v: string): string => `OMP ${v} is older than the tested floor ${OMP_MIN_VERSION}. Update it with: omp update`;
-export const OMP_CONTENT_INFO = "OMP keeps tool output in content; token-vault writes its notes there.";
+export const OMP_CONTENT_INFO = "OMP keeps tool output in content; token-saver writes its notes there.";
 export const OMP_PRINT_MODE_INFO = "Print mode sends no prompt event. Use omp or omp --mode rpc to keep prompts.";
 export const OMP_SCRIPTS_INFO = "Add < /dev/null in scripts.";
 export const OMP_IMPORT_INFO = (claude: string, mcp: string): string =>
-  `OMP also imports token-vault from ${claude}. To run it once, add "token-vault" to disabledServers in ${mcp}.`;
+  `OMP also imports token-saver from ${claude}. To run it once, add "token-saver" to disabledServers in ${mcp}.`;
 // D-REPLACE-TRIGGER-CONST-1: the doctor info line when the retired CTX_REPLACE_TRIGGER_BYTES is still set (`where` is a
 // settings file path or "the process env"). Positive wording; never a WARN or FAIL row.
 export const REPLACE_TRIGGER_RETIRED_INFO = (where: string): string =>
-  `${REPLACE_TRIGGER_ENV} in ${where} is no longer read: token-vault stores every tool output over ${REPLACE_TRIGGER_BYTES} B whole and ctx_search reads it back. You can remove that line from ${where}.`;
-export const PI_CURRENT_MAJOR = 2; // an installed token-vault at this major or later is the current Pi package
-export const V1_OPENCODE_PLUGIN_SPEC = "token-vault"; // bare npm spec in .plugin[]
-// D-1494-OC119-BARE-NATIVE-1: OpenCode 1.19 loads the bare entry as token-vault@latest from its package cache,
-// <cache>/packages/token-vault@latest/node_modules/token-vault, and keeps what that cache holds.
+  `${REPLACE_TRIGGER_ENV} in ${where} is no longer read: token-saver stores every tool output over ${REPLACE_TRIGGER_BYTES} B whole and ctx_search reads it back. You can remove that line from ${where}.`;
+export const PI_CURRENT_MAJOR = 2; // an installed token-saver at this major or later is the current Pi package
+export const V1_OPENCODE_PLUGIN_SPEC = "token-saver"; // bare npm spec in .plugin[]
+// D-1494-OC119-BARE-NATIVE-1: OpenCode 1.19 loads the bare entry as token-saver@latest from its package cache,
+// <cache>/packages/token-saver@latest/node_modules/token-saver, and keeps what that cache holds.
 export const OPENCODE_CACHE_PACKAGES_DIR = "packages";
 export const OPENCODE_CACHE_HOME_SEGS = Object.freeze([".cache"] as const); // xdg-basedir: $XDG_CACHE_HOME, else <home>/.cache
-export const V1_TMP_PREFIX = "token-vault-"; // <os tmp>/token-vault-*
-export const V1_TOML_SECTION_ROOT = "mcp_servers"; // codex config.toml: v1 wrote [mcp_servers.token-vault] and its .tools.* tables (D-DOC-RT-1)
+export const V1_TMP_PREFIX = "token-saver-"; // <os tmp>/token-saver-*
+export const V1_TOML_SECTION_ROOT = "mcp_servers"; // codex config.toml: v1 wrote [mcp_servers.token-saver] and its .tools.* tables (D-DOC-RT-1)
 export const V1_HOOKS_DIR_NAME = "hooks";
 export const SETTINGS_FILE = "settings.json"; // claude-code, gemini, qwen; pi under agent/
 export const CLAUDE_USER_CONFIG_FILE = ".claude.json"; // $HOME/.claude.json
@@ -1008,7 +1008,7 @@ export const OMP_PLUGINS_DIR = "plugins"; // ADR-0026 decision 7: <OMP data root
 export const CONFIG_TOML_FILE = "config.toml"; // codex
 export const CONFIG_JSON_FILE = "config.json"; // zcode cli/
 export const ZCODE_CLI_DIR = "cli";
-export const OWN_HOOK_FILE = "token-vault.json"; // copilot-cli ~/.copilot/hooks/ (vscode: token-vault-vscode.json, same dir)
+export const OWN_HOOK_FILE = "token-saver.json"; // copilot-cli ~/.copilot/hooks/ (vscode: token-saver-vscode.json, same dir)
 export const GITHUB_DIR_NAME = ".github";
 export const VSCODE_DIR_NAME = ".vscode";
 export const VSCODE_MCP_FILE = "mcp.json";
@@ -1027,20 +1027,20 @@ export const HOOKS_KEY = "hooks";
 export const STATUS_LINE_KEY = "statusLine";
 export const PI_PACKAGES_KEY = "packages";
 export const OPENCODE_PLUGIN_KEY = "plugin";
-export const OPENCODE_PLUGINS_KEY = "plugins"; // D-OC2-D3-PLUGINS-1: `opencode plugin add token-vault` on OpenCode 2.x writes this key (#1307)
+export const OPENCODE_PLUGINS_KEY = "plugins"; // D-OC2-D3-PLUGINS-1: `opencode plugin add token-saver` on OpenCode 2.x writes this key (#1307)
 export const OPENCODE_MCP_COMMAND_FIELD = "command"; // D-R44-OC-D3-1: OpenCode local MCP entry: command is the whole argv array
-export const OPENCODE_PACKAGE_FIELD = "package"; // D-OC2-D3-PLUGINS-1: an object entry {"package": "token-vault@2.0.1"} in the list (#1307)
-export const OPENCODE_NPM_SPEC_PREFIX = `${SERVER_KEY}@`; // D-OC2-D3-PLUGINS-1: the npm spec form "token-vault@2.0.1" / "token-vault@latest"
+export const OPENCODE_PACKAGE_FIELD = "package"; // D-OC2-D3-PLUGINS-1: an object entry {"package": "token-saver@2.0.1"} in the list (#1307)
+export const OPENCODE_NPM_SPEC_PREFIX = `${SERVER_KEY}@`; // D-OC2-D3-PLUGINS-1: the npm spec form "token-saver@2.0.1" / "token-saver@latest"
 export const NPM_VERSION_SEP = "@"; // npm spec "<name>@<version or tag>"
 // D-R44-UPGRADE-NATIVE-1 (#1309, host audit pi-2): the npm entry that replaces an old release-branch entry. The
 // "latest" tag keeps it apart from the bare v1 form, and the agent's own updater follows it to each new release.
-export const OPENCODE_NPM_LATEST = `${OPENCODE_NPM_SPEC_PREFIX}latest`; // "token-vault@latest"
-export const PI_NPM_LATEST = `${V1_PI_PACKAGE}${NPM_VERSION_SEP}latest`; // "npm:token-vault@latest"
-export const V1_DATA_DIR_NAME = "token-vault"; // <agent home>/token-vault/
-// detectV1 (impl/07 §3; DEVIATIONS D-M5-O2-1..3). v1 wrote only these entries under ~/.token-vault/ (v1 main:
+export const OPENCODE_NPM_LATEST = `${OPENCODE_NPM_SPEC_PREFIX}latest`; // "token-saver@latest"
+export const PI_NPM_LATEST = `${V1_PI_PACKAGE}${NPM_VERSION_SEP}latest`; // "npm:token-saver@latest"
+export const V1_DATA_DIR_NAME = "token-saver"; // <agent home>/token-saver/
+// detectV1 (impl/07 §3; DEVIATIONS D-M5-O2-1..3). v1 wrote only these entries under ~/.token-saver/ (v1 main:
 // "content" dir, "platform.json"); v2 shares the dir (DATA_ROOT), so only these names are v1 content.
 export const V1_DATA_ROOT_ENTRIES = Object.freeze(["content", "platform.json"] as const);
-export const V1_SESSIONS_DIR_NAME = "sessions"; // VS Code: <.github|.vscode>/token-vault/sessions/
+export const V1_SESSIONS_DIR_NAME = "sessions"; // VS Code: <.github|.vscode>/token-saver/sessions/
 export const V1_BIN_COMMAND = SERVER_KEY; // v1 global npm bin; v2 never runs it ("no npm for users")
 export const VSCODE_MCP_SERVERS_KEY = "servers"; // .vscode/mcp.json {servers:{<name>:{command,args}}}
 export const ZCODE_EVENTS_KEY = "events"; // ~/.zcode/cli/config.json hooks.events.<Event>[]
@@ -1053,31 +1053,31 @@ export const HOST_SEP_TOKEN = "${/}";
 export const HOOK_SCRIPT_SEPS: readonly string[] = Object.freeze([...V1_PATH_SEPS, HOST_SEP_TOKEN]);
 // V1Finding.reason texts, used verbatim in the D4 row and the upgrade change table (impl/07 §3 step 3).
 export const V1_REASON = Object.freeze({
-  hook: "old token-vault hook entry: command contains token-vault and an old script name or token-vault hook",
-  cacheHealHook: "old token-vault cache-heal SessionStart hook entry",
-  cacheHealFile: "old token-vault cache-heal script file",
-  statusLine: "old token-vault statusLine (token-vault statusline): report only, never removed",
-  mcpEntry: "old token-vault MCP entry mcpServers.token-vault",
-  codexHook: "old token-vault Codex hook entry: token-vault hook codex or hooks/codex/<event>.mjs",
-  codexToml: "old token-vault config.toml [mcp_servers.token-vault*] section",
-  hookFile: "old token-vault hook file token-vault.json (runs token-vault hook)",
-  vscodeMcp: "old token-vault MCP entry servers.token-vault in .vscode/mcp.json: report only, never removed",
-  kiroHook: "old Kiro hook entry: command contains token-vault and an old script name or token-vault hook",
-  kiroAgentFile: "old token-vault Kiro agent file agents/*.json with name token-vault",
-  kiroSteering: "old token-vault Kiro steering doc .kiro/steering/KIRO.md: manual review, report only, never removed",
-  piNpm: "old token-vault Pi package npm:token-vault",
-  opencodePlugin: "old token-vault OpenCode plugin spec token-vault",
-  piGit: "old token-vault Pi entry git:github.com/Osaka-Research/token-vault@release: ctx_upgrade replaces it with npm:token-vault@latest",
-  opencodeGit: "old token-vault OpenCode entry git+https://github.com/Osaka-Research/token-vault.git#release: ctx_upgrade replaces it with token-vault@latest",
-  zcodeHook: "old token-vault ZCode hook entry: command contains token-vault hook",
-  dataDir: "old token-vault data dir <agent home>/token-vault/",
-  dataDirShared: "old token-vault data dir ~/.gemini/token-vault/: delete only after a prompt (Antigravity shares it)",
-  dataRoot: "old token-vault content under ~/.token-vault/",
-  tmpFile: "old token-vault temp file token-vault-* under the OS temp dir: report only, safe to keep",
-  projectLink: "token-vault path in the project reached through a link: report only, upgrade keeps it as is and never follows a link",
+  hook: "old token-saver hook entry: command contains token-saver and an old script name or token-saver hook",
+  cacheHealHook: "old token-saver cache-heal SessionStart hook entry",
+  cacheHealFile: "old token-saver cache-heal script file",
+  statusLine: "old token-saver statusLine (token-saver statusline): report only, never removed",
+  mcpEntry: "old token-saver MCP entry mcpServers.token-saver",
+  codexHook: "old token-saver Codex hook entry: token-saver hook codex or hooks/codex/<event>.mjs",
+  codexToml: "old token-saver config.toml [mcp_servers.token-saver*] section",
+  hookFile: "old token-saver hook file token-saver.json (runs token-saver hook)",
+  vscodeMcp: "old token-saver MCP entry servers.token-saver in .vscode/mcp.json: report only, never removed",
+  kiroHook: "old Kiro hook entry: command contains token-saver and an old script name or token-saver hook",
+  kiroAgentFile: "old token-saver Kiro agent file agents/*.json with name token-saver",
+  kiroSteering: "old token-saver Kiro steering doc .kiro/steering/KIRO.md: manual review, report only, never removed",
+  piNpm: "old token-saver Pi package npm:token-saver",
+  opencodePlugin: "old token-saver OpenCode plugin spec token-saver",
+  piGit: "old token-saver Pi entry git:github.com/Osaka-Research/token-saver@release: ctx_upgrade replaces it with npm:token-saver@latest",
+  opencodeGit: "old token-saver OpenCode entry git+https://github.com/Osaka-Research/token-saver.git#release: ctx_upgrade replaces it with token-saver@latest",
+  zcodeHook: "old token-saver ZCode hook entry: command contains token-saver hook",
+  dataDir: "old token-saver data dir <agent home>/token-saver/",
+  dataDirShared: "old token-saver data dir ~/.gemini/token-saver/: delete only after a prompt (Antigravity shares it)",
+  dataRoot: "old token-saver content under ~/.token-saver/",
+  tmpFile: "old token-saver temp file token-saver-* under the OS temp dir: report only, safe to keep",
+  projectLink: "token-saver path in the project reached through a link: report only, upgrade keeps it as is and never follows a link",
 } as const);
 // ADR-0011 "reported with a fix, not removed" rows, Gemini data "only after a prompt" (a tool cannot prompt), and
-// tmp token-vault-* (a live v1 server may own them), and the Kiro steering doc (A37: manual review): report only
+// tmp token-saver-* (a live v1 server may own them), and the Kiro steering doc (A37: manual review): report only
 // (D-M5-U1-4, D-M5-U1-5, D-M7-V2-2). Old release-branch entries: ctx_upgrade step 5 swaps them for the npm spec
 // before v1 removal, so removal never cuts them (D-R44-DOCTOR-D4-GIT-1).
 export const UPGRADE_REPORT_ONLY_REASONS: readonly string[] = Object.freeze<string[]>([V1_REASON.statusLine, V1_REASON.vscodeMcp, V1_REASON.dataDirShared, V1_REASON.tmpFile, V1_REASON.kiroSteering, V1_REASON.piGit, V1_REASON.opencodeGit, V1_REASON.projectLink]);
@@ -1110,7 +1110,7 @@ export const MCP_ARGS_FIELD = "args";
 export const MCP_ENV_FIELD = "env"; // #1327 D-1327-CODEX-ENV-1: Codex passes this table to the MCP server process (mcp_types.rs env)
 export const MCP_ENV_VARS_FIELD = "env_vars"; // #1327: Codex forwards these named vars from its own env
 export const MCP_TOOLS_FIELD = "tools"; // #1359 D-1359-CODEX-TOOLS-1: [mcp_servers.<id>.tools.<tool>] approval_mode, user config
-// The one host config file (segments under $HOME; VS Code: the name inside its user dir, ownMcpFileOf) and key path of token-vault's own MCP entry, for the
+// The one host config file (segments under $HOME; VS Code: the name inside its user dir, ownMcpFileOf) and key path of token-saver's own MCP entry, for the
 // agents whose MCP entry lives in a host config file (installMode config-mcp, mcp-entry, hooks+mcp).
 // fields = host-required members of the entry next to command/args; also = sibling key paths the host needs set
 // for the entry to load. D-HF-ZCODE-SHAPE-1: ZCode CLI docs usage/07-mcp.md, mcp.servers.<name> {type:"stdio",
@@ -1151,17 +1151,17 @@ export const REPORT_ENV_ENUMS: Readonly<Record<string, readonly string[]>> = Obj
 // D-DOCTOR-ISSUE-1 (owner 2026-11-03): the environment line above the ctx_doctor table, the docs link on each FAIL or
 // UNKNOWN row, and the agent issue path (report file, gh line, prefilled form URL) when a row FAILs.
 export const DOCTOR_ENV_PREFIX = "Environment: "; // one keyless line above the table
-export const DOCTOR_DOCS_URL = "https://osaka-research.github.io/token-vault/#tools"; // HTTP 200 on 2026-11-03; live anchors: checks, repair, help
+export const DOCTOR_DOCS_URL = "https://osaka-research.github.io/token-saver/#tools"; // HTTP 200 on 2026-11-03; live anchors: checks, repair, help
 export const DOCTOR_DOCS_ANCHOR = "checks";
 export function DOCTOR_DOCS_LINK(check: string): string {
   return `${DOCTOR_DOCS_URL}?utm_source=ctx_doctor&utm_medium=doctor&utm_content=${check}#${DOCTOR_DOCS_ANCHOR}`;
 }
 export const DOCTOR_DOCS_LABEL = "Docs: ";
-export function D3_NO_SETUP_FIX(agent: string): string { return `token-vault setup --agents ${agent}`; } // MCP entry and hooks both absent
+export function D3_NO_SETUP_FIX(agent: string): string { return `token-saver setup --agents ${agent}`; } // MCP entry and hooks both absent
 export function D5_FIXTURE_FILE_ABSENT(file: string): string { return `hook fixture ${file} is absent: the round trip needs it`; }
 export function D5_FIXTURE_PARSE(file: string, cause: string): string { return `the hook fixture file ${file} failed to parse: ${cause}`; }
 export function D5_FIXTURE_AGENT_ABSENT(file: string, keys: readonly string[]): string { return `the hook fixture file ${file} records payloads for ${keys.join(", ") || "zero agents"} only`; }
-export const DOCTOR_REPORTS_DIR = "reports"; // ~/.token-vault/reports/doctor-<utc>.md
+export const DOCTOR_REPORTS_DIR = "reports"; // ~/.token-saver/reports/doctor-<utc>.md
 export const DOCTOR_REPORT_FILE_PREFIX = "doctor-";
 export const DOCTOR_REPORT_LINE = "Report file: ";
 export const DOCTOR_GH_LINE = "File it: ";
@@ -1172,16 +1172,16 @@ export const DOCTOR_GH_NEXT = "  --";
 export const DOCTOR_NOTE_PREFIXES: readonly string[] = Object.freeze([
   DOCTOR_ENV_PREFIX, DOCTOR_DOCS_LABEL, DOCTOR_REPORT_LINE, DOCTOR_GH_LINE, DOCTOR_GH_NEXT.trim(), DOCTOR_URL_LINE, DOCTOR_RULES_LINE,
 ]);
-export const ISSUE_REPO_SLUG = "Osaka-Research/token-vault";
+export const ISSUE_REPO_SLUG = "Osaka-Research/token-saver";
 export const ISSUE_FORM_FILE = "agent-report.yml"; // .github/ISSUE_TEMPLATE/agent-report.yml
 export const ISSUE_GUIDE_URL = `https://github.com/${ISSUE_REPO_SLUG}/blob/main/.github/AGENT_ISSUE.md`;
 // D-INTAKE-SCORE-1: the numbered rules for the user's agent. AGENT_ISSUE.md and agent-report.yml print them word for
 // word, and the intake bot (.github/scripts/issue-intake.mjs ITEMS) checks the same facts; tests/0014 pins all three.
 export const ISSUE_AGENT_RULES: readonly string[] = Object.freeze([
-  "Search for the same problem first: `gh issue list -R Osaka-Research/token-vault --state all --search \"<check id or error>\"`. When one matches, add your facts there as a comment.",
+  "Search for the same problem first: `gh issue list -R Osaka-Research/token-saver --state all --search \"<check id or error>\"`. When one matches, add your facts there as a comment.",
   "File one bug per issue.",
   "Call the `ctx_doctor` tool and paste its full output unchanged in the `ctx-report` field.",
-  "Give the versions: token-vault, the agent, the OS and arch, and Node.",
+  "Give the versions: token-saver, the agent, the OS and arch, and Node.",
   "Write numbered repro steps that start from a fresh project (`mktemp -d`) and the agent's own install command.",
   "Give the exact command and its exact output in a fenced code block.",
   "Say what you expected and what happened instead.",
@@ -1195,7 +1195,7 @@ export const ISSUE_FORM_HEADINGS: readonly string[] = Object.freeze([
 ]);
 export const DOCTOR_HOOK_LOG_LINES = 50;
 export const DOCTOR_JOURNAL_ROWS = 30;
-export const DOCTOR_CONFIG_LINES = 40; // config lines that name token-vault or hook.mjs, per file
+export const DOCTOR_CONFIG_LINES = 40; // config lines that name token-saver or hook.mjs, per file
 export const DOCTOR_ENV_NAMES: readonly string[] = Object.freeze([
   "CODEX_HOME", "CLAUDE_CONFIG_DIR", "CLAUDE_PLUGIN_ROOT", "COPILOT_HOME", "KIRO_HOME", "OPENCODE_CONFIG_DIR", "PI_CODING_AGENT_DIR", "XDG_CONFIG_HOME", "SHELL",
 ]);
@@ -1205,17 +1205,17 @@ export const DOCTOR_MASK = "<masked>";
 // D-DOCTOR-ISSUE-1: each agent's own native install command (docs/install/<agent>.md, first code block), so the
 // report names the route the user took and the repro script reinstalls the same way (owner rule: native install first).
 export const NATIVE_INSTALL: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  "claude-code": ["claude plugin marketplace add Osaka-Research/token-vault", "claude plugin install token-vault@token-vault"],
-  codex: ["codex plugin marketplace add Osaka-Research/token-vault", "codex plugin add token-vault@token-vault"],
-  gemini: ["gemini extensions install https://github.com/Osaka-Research/token-vault"],
-  qwen: ["qwen extensions install https://github.com/Osaka-Research/token-vault:token-vault"],
-  opencode: ["opencode plugin add token-vault"],
-  pi: ["pi install npm:token-vault"],
-  omp: ["omp plugin install token-vault"], // ADR-0026 decision 4: OMP native install
-  "copilot-cli": ["npm i -g token-vault", "token-vault setup --agents copilot-cli"],
-  vscode: ["npm i -g token-vault", "token-vault setup --agents vscode"],
-  kiro: ["npm i -g token-vault", "token-vault setup --agents kiro"],
-  zcode: ["zcode plugins marketplace add Osaka-Research/token-vault", "zcode plugins install token-vault@token-vault"],
+  "claude-code": ["claude plugin marketplace add Osaka-Research/token-saver", "claude plugin install token-saver@token-saver"],
+  codex: ["codex plugin marketplace add Osaka-Research/token-saver", "codex plugin add token-saver@token-saver"],
+  gemini: ["gemini extensions install https://github.com/Osaka-Research/token-saver"],
+  qwen: ["qwen extensions install https://github.com/Osaka-Research/token-saver:token-saver"],
+  opencode: ["opencode plugin add token-saver"],
+  pi: ["pi install npm:token-saver"],
+  omp: ["omp plugin install token-saver"], // ADR-0026 decision 4: OMP native install
+  "copilot-cli": ["npm i -g token-saver", "token-saver setup --agents copilot-cli"],
+  vscode: ["npm i -g token-saver", "token-saver setup --agents vscode"],
+  kiro: ["npm i -g token-saver", "token-saver setup --agents kiro"],
+  zcode: ["zcode plugins marketplace add Osaka-Research/token-saver", "zcode plugins install token-saver@token-saver"],
 });
 export const ISSUE_FORM_URL = `https://github.com/${ISSUE_REPO_SLUG}/issues/new?template=${ISSUE_FORM_FILE}`; // + &title=&summary=
 export const DOCTOR_GIT_VERSION_TIMEOUT_MS = 5000; // git --version for the report file only

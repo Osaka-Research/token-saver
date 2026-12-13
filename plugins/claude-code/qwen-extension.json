@@ -1,8 +1,8 @@
 {
-  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "description": "Token Saver by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
   "hooks": "hooks/qwen.json",
   "mcpServers": {
-    "token-vault": {
+    "token-saver": {
       "args": [
         "${extensionPath}${/}server.mjs",
         "--agent",
@@ -11,6 +11,6 @@
       "command": "node"
     }
   },
-  "name": "token-vault",
+  "name": "token-saver",
   "version": "1.0.0"
 }

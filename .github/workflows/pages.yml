@@ -1,4 +1,4 @@
-name: Deploy TokenVault Pages
+name: Deploy Token Saver Pages
 
 on:
   push:

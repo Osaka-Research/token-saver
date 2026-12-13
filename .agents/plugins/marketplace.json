@@ -1,11 +1,11 @@
 {
-  "name": "token-vault",
+  "name": "token-saver",
   "interface": {
-    "displayName": "token-vault"
+    "displayName": "token-saver"
   },
   "plugins": [
     {
-      "name": "token-vault",
+      "name": "token-saver",
       "source": {
         "source": "local",
         "path": "./plugins/claude-code"

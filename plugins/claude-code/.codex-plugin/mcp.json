@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "token-vault": {
+    "token-saver": {
       "args": [
         "./server.mjs",
         "--agent",

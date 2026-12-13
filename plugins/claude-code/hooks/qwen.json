@@ -9,7 +9,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(run_shell_command|Shell|read_file|grep_search|web_fetch|mcp__token-vault__ctx_.*)$"
+        "matcher": "^(run_shell_command|Shell|read_file|grep_search|web_fetch|mcp__token-saver__ctx_.*)$"
       }
     ],
     "PreToolUse": [
@@ -21,7 +21,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(run_shell_command|Shell|read_file|grep_search|web_fetch|mcp__token-vault__ctx_.*)$"
+        "matcher": "^(run_shell_command|Shell|read_file|grep_search|web_fetch|mcp__token-saver__ctx_.*)$"
       }
     ],
     "SessionStart": [

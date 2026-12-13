@@ -2,7 +2,7 @@
 
 ## Base Project: `mksglu/context-mode`
 
-**TokenVault** (by Osaka Research) is a modified derivative work based on [`mksglu/context-mode`](https://github.com/mksglu/context-mode).
+**Token Saver** (by Osaka Research) is a modified derivative work based on [`mksglu/context-mode`](https://github.com/mksglu/context-mode).
 
 - **Repository:** https://github.com/mksglu/context-mode
 - **License:** Elastic License 2.0 (ELv2) — Copyright 2026 Mert Koseoglu

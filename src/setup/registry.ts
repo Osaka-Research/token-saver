@@ -15,7 +15,7 @@ import { HOOK_SHAPES, type JsonObject } from "./hook-shapes.ts";
 export const SERVER_BUNDLE = "server.mjs";
 export const HOOK_BUNDLE = "hook.mjs";
 export const AGENT_FLAG = "--agent";
-export const STATE_DIR = ".token-vault";
+export const STATE_DIR = ".token-saver";
 export const LOCK_FILE = "setup.lock";
 export const BACKUP_DIR = SETUP_BACKUP_DIR_NAME;
 const PLUGIN_ID = `${SERVER_KEY}@${SERVER_KEY}`;
@@ -155,7 +155,7 @@ const NATIVE_PLUGIN: Partial<Record<AgentId, NativePlugin>> = {
   codex: { bin: "codex", args: ["plugin", "list", "--json", "--marketplace", PLUGIN_MARKETPLACE_NAME], plugin: PLUGIN_ID, hooksVia: ".codex-plugin", skillsVia: path.join("codex", SKILLS_DIR_NAME), format: "codex-json", hookTrust: true },
   qwen: extensionPlugin("qwen", "qwen"),
   gemini: extensionPlugin("gemini", "gemini"),
-  // D-R44-ZCODE-NATIVE-1 (host audit zcode-1/2): `zcode plugins install token-vault@token-vault` lists as JSON; ZCode loads
+  // D-R44-ZCODE-NATIVE-1 (host audit zcode-1/2): `zcode plugins install token-saver@token-saver` lists as JSON; ZCode loads
   // <plugin>/.zcode-plugin/plugin.json (MCP server, hooks run with --agent zcode) and the package skills/.
   zcode: { bin: "zcode", args: ["plugins", "list", "--json"], plugin: PLUGIN_ID, hooksVia: ".zcode-plugin", skillsVia: SKILLS_DIR_NAME, format: "json",
     enable: ["plugins", "enable", PLUGIN_ID] },
@@ -207,7 +207,7 @@ function golden(row: AdapterRow, home: string): Record<string, unknown> {
   const shell = row.nativeTools.shell?.[0];
   return {
     hook_event_name: row.eventMap.PreToolUse ?? "PreToolUse",
-    session_id: "token-vault-setup-verify",
+    session_id: "token-saver-setup-verify",
     cwd: home,
     tool_name: shell ?? "ctx_execute",
     tool_input: { command: "true" },
@@ -254,7 +254,7 @@ function cliFor(ctx: SetupContext, id: AgentId): CliPlan | undefined {
   }
 }
 
-/** D-US-1: Claude Code copies the plugin to ~/.claude/plugins/cache/<marketplace>/token-vault/<version> and records the
+/** D-US-1: Claude Code copies the plugin to ~/.claude/plugins/cache/<marketplace>/token-saver/<version> and records the
  *  version in installed_plugins.json; npm i -g does not touch that copy, `claude plugin update` renews it. */
 function copyFor(ctx: SetupContext, id: AgentId): HostCopy | undefined {
   if (id !== "claude-code") return undefined;
@@ -281,7 +281,7 @@ function hookFilesFor(ctx: SetupContext, id: AgentId): HookFile[] {
   const home = ctx.home;
   switch (id) {
     case "codex": return [{ file: agentPath(ctx, id, [CODEX_DIR, "hooks.json"]), mode: "rewrite" }];
-    case "copilot-cli": return [{ file: agentPath(ctx, id, [COPILOT_DIR, "hooks", "token-vault.json"]), mode: "rewrite" }];
+    case "copilot-cli": return [{ file: agentPath(ctx, id, [COPILOT_DIR, "hooks", "token-saver.json"]), mode: "rewrite" }];
     case "claude-code": return [{ file: path.join(claudeDirOf(ctx.env, home), "settings.json"), mode: "drop" }];
     case "gemini": return [{ file: path.join(geminiDirOf(ctx.env, home), "settings.json"), mode: "drop" }]; // D-R38-GEMINI-HOME-1
     case "qwen": return [{ file: path.join(home, ".qwen", "settings.json"), mode: "drop" }];

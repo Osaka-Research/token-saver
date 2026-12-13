@@ -35,7 +35,7 @@ function resolveAgent(argv: readonly string[], env: NodeJS.ProcessEnv): AgentId 
   for (const arg of argv) {
     if (afterFlag) {
       const known = AGENT_IDS.find((a) => a === arg);
-      if (known === undefined) console.error("token-vault: unknown --agent " + arg);
+      if (known === undefined) console.error("token-saver: unknown --agent " + arg);
       return known;
     }
     afterFlag = arg === "--agent";
@@ -58,7 +58,7 @@ function passThrough(tool: RegisteredTool<unknown>): StandardSchemaWithJSON {
   return {
     "~standard": {
       version: 1,
-      vendor: "token-vault",
+      vendor: "token-saver",
       validate: (value: unknown) => ({ value }),
       jsonSchema: { input: json, output: json },
     },
@@ -251,7 +251,7 @@ async function workspaceFromRoots(server: McpServer): Promise<string | undefined
       if (root.uri.startsWith(FILE_URL_PREFIX)) return fileURLToPath(root.uri);
     }
   } catch (err) {
-    console.error("token-vault: roots/list: " + (err instanceof Error ? err.message : String(err)));
+    console.error("token-saver: roots/list: " + (err instanceof Error ? err.message : String(err)));
   }
   return undefined;
 }
@@ -413,7 +413,7 @@ export async function startServer(argv: string[], env: NodeJS.ProcessEnv): Promi
         try {
           resolved = projectOf();
         } catch (err) {
-          console.error("token-vault: no journal row: " + (err instanceof Error ? err.message : String(err)));
+          console.error("token-saver: no journal row: " + (err instanceof Error ? err.message : String(err)));
         }
         if (resolved !== undefined) {
           try {

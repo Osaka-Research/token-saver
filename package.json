@@ -1,8 +1,8 @@
 {
-  "name": "token-vault",
+  "name": "token-saver",
   "version": "1.0.0",
   "type": "module",
-  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "description": "Token Saver by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
   "author": "Osaka Research (derived from Mert Koseoglu / context-mode)",
   "license": "Elastic-2.0",
   "keywords": [
@@ -19,7 +19,7 @@
     "omp",
     "mcp",
     "context-window",
-    "token-vault",
+    "token-saver",
     "osaka-research",
     "sandbox",
     "fts5",
@@ -27,11 +27,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Osaka-Research/token-vault.git"
+    "url": "git+https://github.com/Osaka-Research/token-saver.git"
   },
-  "homepage": "https://osaka-research.github.io/token-vault/",
+  "homepage": "https://osaka-research.github.io/token-saver/",
   "bugs": {
-    "url": "https://github.com/Osaka-Research/token-vault/issues"
+    "url": "https://github.com/Osaka-Research/token-saver/issues"
   },
   "scripts": {
     "build": "node scripts/v1-upgrade-stop.mjs",

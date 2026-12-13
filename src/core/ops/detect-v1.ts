@@ -140,7 +140,7 @@ function flatCommands(events: unknown, prefix: string[]): Cmd[] {
   return out;
 }
 
-/** ADR-0011 Claude Code rule: contains token-vault and (a v1 script name or "token-vault hook"). */
+/** ADR-0011 Claude Code rule: contains token-saver and (a v1 script name or "token-saver hook"). */
 const isV1Hook = (cmd: string): boolean =>
   cmd.includes(SERVER_KEY) && (V1_SCRIPT_NAMES.some((name) => cmd.includes(name)) || cmd.includes(V1_HOOK_COMMAND));
 
@@ -202,9 +202,9 @@ function scanCodex(agentHome: string, out: V1Finding[]): void {
   const tomlFile = join(agentHome, CONFIG_TOML_FILE);
   const config = readTomlValue(tomlFile);
   for (const span of readTomlTables(tomlFile)) { // real tables only: a header-looking line inside a multiline string is not one
-    if (span.path[0] !== V1_TOML_SECTION_ROOT || span.path[1] !== SERVER_KEY) continue; // sibling servers (token-vault-x) are not ours
-    // D-DOC-RT-1: v2 setup writes [mcp_servers.token-vault] too. It is v2 when it runs node on our server bundle; any
-    // other command (v1 `token-vault` bin) is the old section, with every sub-table under it.
+    if (span.path[0] !== V1_TOML_SECTION_ROOT || span.path[1] !== SERVER_KEY) continue; // sibling servers (token-saver-x) are not ours
+    // D-DOC-RT-1: v2 setup writes [mcp_servers.token-saver] too. It is v2 when it runs node on our server bundle; any
+    // other command (v1 `token-saver` bin) is the old section, with every sub-table under it.
     // #1327 D-1327-CODEX-ENV-1, #1359 D-1359-CODEX-TOOLS-1: a sub-table of a v2 entry is Codex config for that entry
     // (env, tools.<tool> approval_mode), set by setup or by the user; v1.0.169 never wrote one.
     if (isV2McpTable(hostConfigValueAt(config, span.path.slice(0, 2)))) continue;
@@ -247,7 +247,7 @@ function jsonFiles(dir: string): string[] {
   }
 }
 
-/** A37: every agents/*.json whose top-level name is token-vault is a v1 file (removed whole, shown in the change
+/** A37: every agents/*.json whose top-level name is token-saver is a v1 file (removed whole, shown in the change
  *  table); default.json keeps the flat hook-entry scan; KIRO.md steering docs are flagged report only. */
 function scanKiro(agentHome: string, project: string | undefined, out: V1Finding[]): void {
   const agentsDir = join(agentHome, KIRO_AGENTS_DIR);
@@ -269,8 +269,8 @@ function scanKiro(agentHome: string, project: string | undefined, out: V1Finding
   dataDir(join(agentHome, V1_DATA_DIR_NAME), V1_REASON.dataDir, out);
 }
 
-// D-R38-PI-D4-1 (host audit pi-3, #1312): `pi install npm:token-vault` writes the v1 string too. The package Pi
-// installed (<agentDir>/npm/node_modules/token-vault, package-manager.js getManagedNpmInstallPath) at major 2 or
+// D-R38-PI-D4-1 (host audit pi-3, #1312): `pi install npm:token-saver` writes the v1 string too. The package Pi
+// installed (<agentDir>/npm/node_modules/token-saver, package-manager.js getManagedNpmInstallPath) at major 2 or
 // later is the current install.
 function piNpmIsCurrent(piAgentDir: string): boolean {
   const doc = readJson(join(piAgentDir, PI_NPM_DIR, PI_NODE_MODULES_DIR, SERVER_KEY, PI_PACKAGE_JSON_FILE));
@@ -290,9 +290,9 @@ function scanPi(piAgentDir: string, agentHome: string, out: V1Finding[]): void {
   dataDir(join(agentHome, V1_DATA_DIR_NAME), V1_REASON.dataDir, out);
 }
 
-/** D-1494-OC119-BARE-NATIVE-1 (#1494): OpenCode 1.19 loads the bare "token-vault" entry as token-vault@latest from
- *  <cache>/packages/token-vault@latest and keeps that cached package (live run: 1.0.169 there stayed 1.0.169). The bare
- *  entry loads v1 only while that cache holds token-vault 1.x; with no cache OpenCode fetches the current release. */
+/** D-1494-OC119-BARE-NATIVE-1 (#1494): OpenCode 1.19 loads the bare "token-saver" entry as token-saver@latest from
+ *  <cache>/packages/token-saver@latest and keeps that cached package (live run: 1.0.169 there stayed 1.0.169). The bare
+ *  entry loads v1 only while that cache holds token-saver 1.x; with no cache OpenCode fetches the current release. */
 export function opencodeBareLoadsV1(cacheDir: string): boolean {
   const doc = readJson(join(cacheDir, OPENCODE_CACHE_PACKAGES_DIR, OPENCODE_NPM_LATEST, PI_NODE_MODULES_DIR, SERVER_KEY, PI_PACKAGE_JSON_FILE));
   const major = Number.parseInt(isObj(doc) && typeof doc.version === "string" ? doc.version : "", 10);
@@ -326,7 +326,7 @@ function scanZcode(agentHome: string, out: V1Finding[]): void {
   }
 }
 
-/** Name of the first <os tmp>/token-vault-* entry, or null; stops at the first match. */
+/** Name of the first <os tmp>/token-saver-* entry, or null; stops at the first match. */
 function firstTmpMatch(dir: string): string | null {
   let handle;
   try {
@@ -346,9 +346,9 @@ function firstTmpMatch(dir: string): string | null {
   }
 }
 
-/** ADR-0011 All row: v1 content under ~/.token-vault/ (D-M5-O2-4) and token-vault-* temp files (one finding). */
+/** ADR-0011 All row: v1 content under ~/.token-saver/ (D-M5-O2-4) and token-saver-* temp files (one finding). */
 function scanAll(home: string, tmp: string, out: V1Finding[]): void {
-  const root = join(home, DATA_ROOT.slice(1)); // DATA_ROOT is "~" + "/.token-vault" (same expansion as config-dir.ts)
+  const root = join(home, DATA_ROOT.slice(1)); // DATA_ROOT is "~" + "/.token-saver" (same expansion as config-dir.ts)
   for (const name of V1_DATA_ROOT_ENTRIES) dataDir(join(root, name), V1_REASON.dataRoot, out);
   if (firstTmpMatch(tmp) !== null) out.push(finding(tmp, V1_TMP_PREFIX + "*", V1_REASON.tmpFile));
 }

@@ -6,7 +6,7 @@ import type { AuxEventName, CanonicalEventName, CanonicalHookEvent, Decision, Ho
 
 export const TOOL_NAME_PREFIX = ""; // impl/10 §1.3
 
-// Wire prefix OpenCode puts on this server's tools: `token-vault_ctx_execute` (TECH-SPEC §3.8, impl/12 §4.4 step 1).
+// Wire prefix OpenCode puts on this server's tools: `token-saver_ctx_execute` (TECH-SPEC §3.8, impl/12 §4.4 step 1).
 const OWN_WIRE_PREFIX = SERVER_KEY + "_";
 
 // Call-site name -> canonical event (impl/10 §1.4; Usage = step-finish cost row, D-M5-arch-2).

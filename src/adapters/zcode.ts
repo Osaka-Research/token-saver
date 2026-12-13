@@ -7,11 +7,11 @@ import type { CanonicalHookEvent, Decision, HookOutput } from "../core/contracts
 import { decodeClaudeShape, encodeClaudeShape } from "./claude-code.ts";
 
 // zcode.z.ai/en/docs/subagents: "in the form `mcp__<server>__<tool>`"; ZCode core/src/mcp/name.ts keeps "-" in the server part.
-export const TOOL_NAME_PREFIX = "mcp__token-vault__";
+export const TOOL_NAME_PREFIX = "mcp__token-saver__";
 
 // D-R44-ZCODE-NATIVE-1: a plugin MCP server is shown to the model as mcp__plugin_<plugin>_<server>__<tool> (ZCode
-// core/src/mcp/name.ts sanitizes "plugin:token-vault:token-vault"), so the native install names tools with this prefix.
-export const PLUGIN_TOOL_NAME_PREFIX = "mcp__plugin_token-vault_token-vault__";
+// core/src/mcp/name.ts sanitizes "plugin:token-saver:token-saver"), so the native install names tools with this prefix.
+export const PLUGIN_TOOL_NAME_PREFIX = "mcp__plugin_token-saver_token-saver__";
 
 type Source = NonNullable<CanonicalHookEvent["source"]>;
 const ZCODE_SOURCES: Readonly<Record<string, Source>> = { startup: "startup", resume: "resume", clear: "clear", compact: "compact" };

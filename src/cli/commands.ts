@@ -1,4 +1,4 @@
-// src/cli/commands.ts: token-vault setup, doctor and upgrade on top of the setup engine (ADR-0019 sections 4-8,
+// src/cli/commands.ts: token-saver setup, doctor and upgrade on top of the setup engine (ADR-0019 sections 4-8,
 // Owner decisions D5-D7). Results go to stdout, progress and errors to stderr. Prompts (@clack/prompts, bundled at
 // build time, D5) run only when stdin and stdout are a TTY and neither --yes, --no-input nor --json is set; every
 // other run takes the flag path and never waits for input (exit 2 when an answer is needed).
@@ -24,7 +24,7 @@ export const EXIT_OK = 0;
 export const EXIT_FAIL = 1;
 export const EXIT_USAGE = 2;
 export const EXIT_SIGINT = 130;
-export const ISSUE_REPO = "Osaka-Research/token-vault";
+export const ISSUE_REPO = "Osaka-Research/token-saver";
 const REPORT_DIR = "reports";
 const URL_BODY_MAX = 6000; // GitHub rejects very long prefilled URLs; the report file stays whole
 const NO_TTY = "an answer is needed and there is no TTY (or --no-input is set). Run again with --yes to apply, or with --dry-run to only see the plan.";
@@ -41,7 +41,7 @@ function progress(ui: Ui, s: string): void {
   if (ui.f.quiet) return;
   if (ui.clack) ui.clack.log.step(s); else err(s);
 }
-const fixFor = (id: AgentId): string => `token-vault setup --agents ${id}`;
+const fixFor = (id: AgentId): string => `token-saver setup --agents ${id}`;
 
 /** D-INST-7: a PASS row names the checks that ran, so a user sees what was verified. */
 function passDetail(a: AgentResult): string {
@@ -75,7 +75,7 @@ function planText(res: SetupResult): string {
     }
     for (const v of a.v1) lines.push(`  old  ${v.file}${v.path ? `  ${v.path}` : ""}: ${v.reason}`);
   }
-  return lines.length ? lines.join("\n") : "No agents found. Run token-vault setup --list.";
+  return lines.length ? lines.join("\n") : "No agents found. Run token-saver setup --list.";
 }
 
 /** A tiny spinner on stderr for a TTY; no escape codes (\r and spaces only), so NO_COLOR has nothing to strip. */
@@ -124,7 +124,7 @@ export function buildIssueReport(command: string, res: SetupResult, ui: Ui): { t
   const failed = res.agents.filter((a) => a.status === "FAIL").map((a) => a.id);
   const title = `${command} FAIL: ${failed.join(", ") || "run"} (${fp})`;
   const lines = [
-    `# token-vault ${command} report`,
+    `# token-saver ${command} report`,
     "",
     "<!-- For AI agents filing this issue: keep this report whole, add the exact command you ran and what you expected. -->",
     "",
@@ -132,7 +132,7 @@ export function buildIssueReport(command: string, res: SetupResult, ui: Ui): { t
     `version: ${ui.env.version}`,
     `node: ${process.version}`,
     `platform: ${process.platform}-${process.arch}`,
-    `command: token-vault ${ui.env.argv.join(" ")}`,
+    `command: token-saver ${ui.env.argv.join(" ")}`,
     `tty: ${process.stdin.isTTY ? "yes" : "no"}`,
     ...(res.error ? [`error: ${res.error}`] : []),
     "",
@@ -235,7 +235,7 @@ async function finish(ui: Ui, command: string, res: SetupResult, writeReport: bo
   // (setup --repair takes the same lock), and it writes no report.
   const lockHeld = res.error?.startsWith(LOCK_HELD) === true;
   if (lockHeld) err(`${command}: ${res.error}`);
-  else if (res.error) err(`FAIL ${command}: ${res.error}. Fix: token-vault ${command}${command === "setup" ? " --repair" : ""}`);
+  else if (res.error) err(`FAIL ${command}: ${res.error}. Fix: token-saver ${command}${command === "setup" ? " --repair" : ""}`);
   for (const l of failLines(res.agents)) err(l);
   if (res.exitCode !== EXIT_OK && !lockHeld) await report(ui, command, res, writeReport);
   return res.exitCode;
@@ -260,7 +260,7 @@ function list(ui: Ui): number {
 
 async function remove(ui: Ui): Promise<number> {
   if (!ui.f.dryRun && !ui.f.yes) {
-    if (!ui.clack) { err(`token-vault: ${NO_TTY}`); return EXIT_USAGE; }
+    if (!ui.clack) { err(`token-saver: ${NO_TTY}`); return EXIT_USAGE; }
     const ok = await ui.clack.confirm({ message: "Undo every setup run and put each touched file back?", initialValue: false });
     if (ui.clack.isCancel(ok)) { ui.clack.cancel("Cancelled; nothing changed."); return EXIT_SIGINT; }
     if (!ok) { ui.clack.outro("Nothing changed."); return EXIT_OK; }
@@ -269,7 +269,7 @@ async function remove(ui: Ui): Promise<number> {
   const r = runRemove({ home: ui.ctx.home, env: ui.ctx.env });
   if (ui.f.json) out(JSON.stringify(r));
   else out(`Restored ${r.restored} file(s).`);
-  if (r.error) err(r.error.startsWith(LOCK_HELD) ? `remove: ${r.error}` : `FAIL remove: ${r.error}. Fix: token-vault setup --remove --yes`);
+  if (r.error) err(r.error.startsWith(LOCK_HELD) ? `remove: ${r.error}` : `FAIL remove: ${r.error}. Fix: token-saver setup --remove --yes`);
   return r.exitCode;
 }
 
@@ -288,7 +288,7 @@ async function setup(ui: Ui): Promise<number> {
   if (f.list) return list(ui);
   if (f.remove) return remove(ui);
   // #1328 D-NODE-OLD-1: Node first, before the agent prompt and any write; one line, no rollback, no report.
-  if (nodeTooOld(process.version)) { err(`token-vault: ${formatError("NODE_TOO_OLD", { v: process.version })}`); return EXIT_FAIL; }
+  if (nodeTooOld(process.version)) { err(`token-saver: ${formatError("NODE_TOO_OLD", { v: process.version })}`); return EXIT_FAIL; }
   if (f.dryRun) {
     const plan = await apply(ui, f.agents, true);
     if (f.json) out(JSON.stringify({ command: "setup", dryRun: true, ...plan }));
@@ -300,12 +300,12 @@ async function setup(ui: Ui): Promise<number> {
   if (!f.yes && !p) {
     const plan = await apply(ui, f.agents, true);
     if (f.json) out(JSON.stringify({ command: "setup", dryRun: true, ...plan })); else out(planText(plan));
-    err(`token-vault: ${NO_TTY}`);
+    err(`token-saver: ${NO_TTY}`);
     return EXIT_USAGE;
   }
   let ids = f.agents;
   if (p) {
-    p.intro(`token-vault ${ui.env.version} setup`);
+    p.intro(`token-saver ${ui.env.version} setup`);
     if (!ids) {
       const detected = detectAgents(buildRegistry(ui.ctx), ui.ctx);
       const sel = await p.multiselect({
@@ -327,7 +327,7 @@ async function setup(ui: Ui): Promise<number> {
   }
   const res = await apply(ui, ids, false);
   const code = await finish(ui, "setup", res, true);
-  p?.outro(code === EXIT_OK ? "Done. Restart your agents to load token-vault." : "Some agents failed; each one was rolled back.");
+  p?.outro(code === EXIT_OK ? "Done. Restart your agents to load token-saver." : "Some agents failed; each one was rolled back.");
   return code;
 }
 
@@ -341,7 +341,7 @@ async function doctor(ui: Ui): Promise<number> {
   // D-UNSUPPORTED-HOSTS-1 / D-R53-REVIEW-1: a terminal env var names the host only when no supported agent was found (Claude Code in a Cursor terminal inherits CURSOR_TRACE_ID).
   const other = res.agents.length === 0 ? unsupportedHostOf({ env: process.env }) : undefined;
   if (other !== undefined && !ui.f.json) out(UNSUPPORTED_HOST_LINE(other.name));
-  if (!res.agents.length && !res.error && !ui.f.json) { out("No agents found. Run token-vault setup --list."); return EXIT_OK; }
+  if (!res.agents.length && !res.error && !ui.f.json) { out("No agents found. Run token-saver setup --list."); return EXIT_OK; }
   // doctor is read-only: no report file; --debug prints the report to stderr.
   const code = await finish({ ...ui, clack: undefined }, "doctor", other === undefined ? res : { ...res, unsupportedHost: other.id } as SetupResult, false);
   const p = ui.clack;
@@ -368,15 +368,15 @@ function channelOf(version: string): string {
 async function upgrade(ui: Ui): Promise<number> {
   const { f } = ui;
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  const spec = `token-vault@${f.tag ?? channelOf(ui.env.version)}`; // --tag is checked against TAG_RE in args.ts
+  const spec = `token-saver@${f.tag ?? channelOf(ui.env.version)}`; // --tag is checked against TAG_RE in args.ts
   const install = `npm i -g ${spec}`;
   const agentArgs = f.agents ? ["--agents", f.agents.join(",")] : [];
   const repairArgs = ["setup", "--repair", "--yes", ...agentArgs, ...(f.json ? ["--json"] : []), ...(f.quiet ? ["--quiet"] : [])];
-  if (f.dryRun) { out(install); out(`token-vault ${repairArgs.join(" ")}`); return EXIT_OK; }
+  if (f.dryRun) { out(install); out(`token-saver ${repairArgs.join(" ")}`); return EXIT_OK; }
   if (!f.yes) {
     const p = ui.clack;
-    if (!p) { err(`token-vault: ${NO_TTY}`); return EXIT_USAGE; }
-    const ok = await p.confirm({ message: `Run ${install}, then token-vault setup --repair?` });
+    if (!p) { err(`token-saver: ${NO_TTY}`); return EXIT_USAGE; }
+    const ok = await p.confirm({ message: `Run ${install}, then token-saver setup --repair?` });
     if (p.isCancel(ok)) return EXIT_SIGINT;
     if (!ok) return EXIT_OK;
   }
@@ -389,12 +389,12 @@ async function upgrade(ui: Ui): Promise<number> {
     return EXIT_FAIL;
   }
   const root = `${spawnSync(npm, ["root", "-g"], { env: ui.ctx.env, encoding: "utf8", shell, windowsHide: true }).stdout ?? ""}`.trim();
-  const cli = path.join(root, "token-vault", "cli.mjs");
+  const cli = path.join(root, "token-saver", "cli.mjs");
   if (!root || !existsSync(cli)) {
     err(`FAIL upgrade: ${cli} not found after ${install}. Fix: ${install}`);
     return EXIT_FAIL;
   }
-  progress(ui, `running token-vault ${repairArgs.join(" ")}`);
+  progress(ui, `running token-saver ${repairArgs.join(" ")}`);
   const c = spawnSync(process.execPath, [cli, ...repairArgs], { env: ui.ctx.env, stdio: "inherit", windowsHide: true });
   return c.status ?? (c.signal === "SIGINT" ? EXIT_SIGINT : EXIT_FAIL);
 }
@@ -406,7 +406,7 @@ export async function runCommand(cmd: Command, args: readonly string[], env: Cli
     f = parseFlags(cmd, args);
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
-    err(`token-vault: ${e.message}\nRun token-vault ${cmd} --help.`);
+    err(`token-saver: ${e.message}\nRun token-saver ${cmd} --help.`);
     return EXIT_USAGE;
   }
   if (f.help) { out(HELP[cmd].trimEnd()); return EXIT_OK; }
@@ -422,7 +422,7 @@ export async function runCommand(cmd: Command, args: readonly string[], env: Cli
     if (cmd === "doctor") return await doctor(ui);
     return await upgrade(ui);
   } catch (e) {
-    err(`FAIL ${cmd}: ${(e as Error).message}. Fix: token-vault ${cmd} --debug, then report it (gh issue create --repo ${ISSUE_REPO})`);
+    err(`FAIL ${cmd}: ${(e as Error).message}. Fix: token-saver ${cmd} --debug, then report it (gh issue create --repo ${ISSUE_REPO})`);
     if (f.debug) err((e as Error).stack ?? "");
     return EXIT_FAIL;
   }

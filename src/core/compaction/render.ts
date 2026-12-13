@@ -43,7 +43,7 @@ export function renderState(rows: readonly StateRow[], turn: number, extras?: St
   const set = buildCandidates(rows, sessionId);
 
   // step 2 (DECISIONS-r9 M12): reserve the wrapper and an empty more: line before any item.
-  const openTag = `<token_vault_state session="${sessionId}" upto="${upto}">`;
+  const openTag = `<token_saver_state session="${sessionId}" upto="${upto}">`;
   const emptyMoreBytes = bytesOf(moreLine([], prefix));
   const budget = STATE_BUDGET - (bytesOf(openTag) + 1 + emptyMoreBytes + 1 + bytesOf(STATE_CLOSE_TAG));
   let used = 0;

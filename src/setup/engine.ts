@@ -48,7 +48,7 @@ const INSTALL_TIMEOUT_MS = 120_000; // D-SETUP-SLOW-1: a first run of an agent C
 const MANIFEST = SETUP_MANIFEST_FILE;
 const MANIFEST_DONE = "manifest.removed.json";
 const FILES = "files";
-const V1_HOOK_MARK = "token-vault hook";
+const V1_HOOK_MARK = "token-saver hook";
 
 export type AgentStatus = "PASS" | "FAIL" | "SKIPPED";
 export interface Change { file?: string; path?: string; before?: unknown; after?: unknown; command?: string[]; }
@@ -289,9 +289,9 @@ function planCodexTrust(row: CheckRow, edits: FileEdit[], hooksFile: string, fil
 }
 
 /** D-HF-OPENCODE-GATE-1: OpenCode 1.19.5 loads every entry of the plugin list and skips a missing file without an
- *  error. The native install writes "token-vault@<tag>" or, on 1.19.6, the bare name (D-1494-OC119-BARE-NATIVE-1):
+ *  error. The native install writes "token-saver@<tag>" or, on 1.19.6, the bare name (D-1494-OC119-BARE-NATIVE-1):
  *  with it our path entry would load the plugin twice (every hook fires twice), so the path entry is dropped; a stale
- *  path entry of ours (the file is gone, .../token-vault/opencode/plugin.js) never loads, so it is dropped too.
+ *  path entry of ours (the file is gone, .../token-saver/opencode/plugin.js) never loads, so it is dropped too.
  *  Entries of the user are kept. */
 function isNativeSpec(e: unknown, bareV1: boolean): boolean { return isNativeOpencodeEntry(e, OPENCODE_PLUGIN_KEY, bareV1); }
 function isStaleOwnPlugin(e: unknown, entry: string): boolean {
@@ -302,15 +302,15 @@ function isStaleOwnPlugin(e: unknown, entry: string): boolean {
   if (existsSync(e)) return false;
   const seg = e.split("\\").join("/").split("/");
   const n = seg.length;
-  if (n >= 3 && seg[n - 1] === "plugin.js" && seg[n - 2] === "opencode" && seg[n - 3] === "token-vault") return true;
-  return n >= 2 && seg[n - 1] === "token-vault" && seg[n - 2] === "node_modules"; // a package dir entry of ours that is gone
+  if (n >= 3 && seg[n - 1] === "plugin.js" && seg[n - 2] === "opencode" && seg[n - 3] === "token-saver") return true;
+  return n >= 2 && seg[n - 1] === "token-saver" && seg[n - 2] === "node_modules"; // a package dir entry of ours that is gone
 }
 function wantedPluginList(list: unknown[], entry: string, nativeElsewhere: boolean, bareV1: boolean): unknown[] {
   const native = nativeElsewhere || list.some((e) => isNativeSpec(e, bareV1));
   const kept = list.filter((e) => !(native && e === entry) && !isStaleOwnPlugin(e, entry));
   return native || kept.includes(entry) ? kept : [...kept, entry];
 }
-/** D-OC2-NATIVE-CMD-1: `opencode plugin add token-vault` on OpenCode 2 writes the spec to a "plugins" key (1.19 writes "plugin").
+/** D-OC2-NATIVE-CMD-1: `opencode plugin add token-saver` on OpenCode 2 writes the spec to a "plugins" key (1.19 writes "plugin").
  *  D-R54-OC2-BARE-NATIVE-1 (#1344): 2.2.6 writes the bare name there, and OpenCode merges every config file of its
  *  config dir (D-R49-DOCTOR-1339-2), so a native entry in opencode.jsonc counts for the opencode.json list too. */
 function nativePluginsKey(doc: unknown, file: string, bareV1: boolean): boolean {
@@ -352,13 +352,13 @@ function pluginListIssue(h: Extract<HookInstall, { kind: "plugin-list" }>): stri
   const cur = isObj(doc) ? doc[h.key[0]] : undefined;
   const list = Array.isArray(cur) ? cur : [];
   const listed = list.includes(h.entry);
-  if (listed && nativePluginsKey(doc, h.file, opencodeBareLoadsV1(h.cache))) return `${h.file}: token-vault loads twice (native entry and ${h.entry}), every hook fires twice; run: token-vault setup`;
+  if (listed && nativePluginsKey(doc, h.file, opencodeBareLoadsV1(h.cache))) return `${h.file}: token-saver loads twice (native entry and ${h.entry}), every hook fires twice; run: token-saver setup`;
   // D-R54-OC-PLUGINS-DIR-1 (review round 2): the global entry loads the hooks in every project, a project plugins file
   // only in its own project, so the fix is to remove the project file (setup never edits a project file).
   const proj = listed ? projectPluginFile(h) : undefined;
-  if (proj !== undefined) return `${proj}: token-vault loads twice in this project (this file and ${h.entry} in ${h.file}), every hook fires twice; remove ${proj}, the ${h.file} entry loads the hooks in every project`;
+  if (proj !== undefined) return `${proj}: token-saver loads twice in this project (this file and ${h.entry} in ${h.file}), every hook fires twice; remove ${proj}, the ${h.file} entry loads the hooks in every project`;
   const stale = list.find((e) => isStaleOwnPlugin(e, h.entry));
-  if (stale !== undefined) return `${h.file}: plugin file missing, so OpenCode never loads the hooks (${String(stale)}); run: token-vault setup`;
+  if (stale !== undefined) return `${h.file}: plugin file missing, so OpenCode never loads the hooks (${String(stale)}); run: token-saver setup`;
   return undefined;
 }
 
@@ -370,7 +370,7 @@ function kiroDisabledIssue(h: Extract<HookInstall, { kind: "file" }>): string | 
   try { doc = parseHostConfig("kiro", h.file, text, "json"); } catch { return undefined; }
   const hooks = isObj(doc) && Array.isArray(doc.hooks) ? doc.hooks : [];
   const off = hooks.filter((e) => isObj(e) && e.enabled === false && isObj(e.action) && isOwnHookCommand(e.action.command, "kiro")).map((e) => String((e as Json).name));
-  return off.length ? `${h.file}: kiro skips the disabled token-vault hook${off.length > 1 ? "s" : ""} (${off.join(", ")}); set "enabled" to true or run: token-vault setup` : undefined;
+  return off.length ? `${h.file}: kiro skips the disabled token-saver hook${off.length > 1 ? "s" : ""} (${off.join(", ")}); set "enabled" to true or run: token-saver setup` : undefined;
 }
 
 /** ADR-0020 hook channel: write or merge the host hook file, or add the in-process plugin list entry. */
@@ -403,7 +403,7 @@ function planSkills(row: CheckRow, edits: FileEdit[]): void {
   }
 }
 
-/** ADR-0026 decision 11 (D-OMP-SETUP-1): when OMP imports a token-vault server from ~/.claude.json, OMP's own
+/** ADR-0026 decision 11 (D-OMP-SETUP-1): when OMP imports a token-saver server from ~/.claude.json, OMP's own
  *  denylist `disabledServers` in <OMP agent dir>/mcp.json gets our name (merge, every other key stays). Import off: no write. */
 function planOmpImport(row: CheckRow, edits: FileEdit[], ctx: SetupContext): void {
   const files = ompImportFiles(ctx.env, ctx.home);
@@ -620,8 +620,8 @@ function listState(row: CheckRow, ctx: SetupContext): ListState {
     if (row.id === "pi") {
       const file = piInstalledIn(env, ctx.home, ctx.pkgDir, process.cwd());
       return { check: file
-        ? { name: "list", ok: true, warn: true, detail: `${late}; token-vault checked the packages[] entry in ${file} on disk` }
-        : { name: "list", ok: false, detail: `${late}, and ${piUserSettings(env, ctx.home)} does not list token-vault; run it in a terminal` }, status: undefined };
+        ? { name: "list", ok: true, warn: true, detail: `${late}; token-saver checked the packages[] entry in ${file} on disk` }
+        : { name: "list", ok: false, detail: `${late}, and ${piUserSettings(env, ctx.home)} does not list token-saver; run it in a terminal` }, status: undefined };
     }
     // r129 (as #1476): a loaded runner kept qwen's list (about 1 s) past the budget. The link record `qwen extensions link`
     // wrote is what qwen loads: with it the list check is a WARN that names the timeout and the file, and hook-registered
@@ -629,7 +629,7 @@ function listState(row: CheckRow, ctx: SetupContext): ListState {
     const rec = row.id === "qwen" ? extensionRecord(row.id, env, ctx.home) : undefined;
     if (rec) {
       return linksHere(rec, ctx.pkgDir)
-        ? { check: { name: "list", ok: true, warn: true, detail: `${late}; token-vault checked the link in ${rec.file} on disk` }, status: undefined, noList: true }
+        ? { check: { name: "list", ok: true, warn: true, detail: `${late}; token-saver checked the link in ${rec.file} on disk` }, status: undefined, noList: true }
         : { check: { name: "list", ok: false, detail: `${late}, and ${rec.file} does not link ${ctx.pkgDir}; run it in a terminal` }, status: undefined };
     }
     return { check: { name: "list", ok: false, detail: `${late}; run it in a terminal` }, status: undefined };
@@ -642,13 +642,13 @@ function listState(row: CheckRow, ctx: SetupContext): ListState {
   if (l.reader === "codex-mcp-get") return { check: codexGetCheck(what, r), status: undefined };
   // #1428 D-1428-GEMINI-LINK-LIST-1 (as D-1386-OC-LIST-EXIT-1): no list says nothing about our entry. The list check is a
   // WARN that quotes gemini's own lines; hook-registered reads the link on disk. A list without our entry stays red.
-  // An exit-0 answer that names token-vault stays a list hit, as before #1428.
+  // An exit-0 answer that names token-saver stays a list hit, as before #1428.
   if (row.id === "gemini" && (r.status !== 0 || (!extensionListAnswered(out) && !out.includes(SERVER_KEY)))) {
     const host = `${r.stderr}${r.stdout}`.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 3).join(" ").slice(0, 300);
-    return { check: { name: "list", ok: true, warn: true, detail: `${what} gave no extension list (exit ${r.status}): ${host || "no output"}; token-vault checked the linked extension on disk` }, status: undefined, noList: true };
+    return { check: { name: "list", ok: true, warn: true, detail: `${what} gave no extension list (exit ${r.status}): ${host || "no output"}; token-saver checked the linked extension on disk` }, status: undefined, noList: true };
   }
-  const ok = r.status === 0 && out.includes("token-vault");
-  const check: Check = { name: "list", ok, detail: ok ? undefined : `${what} does not list token-vault` };
+  const ok = r.status === 0 && out.includes("token-saver");
+  const check: Check = { name: "list", ok, detail: ok ? undefined : `${what} does not list token-saver` };
   return { check, status: r.status === 0 ? statusOf(row, `${r.stdout}`) : undefined };
 }
 
@@ -719,7 +719,7 @@ function staleCopy(row: CheckRow, pkgDir: string): { old: string; pkg: string; a
 
 /** #1434: the host runs a newer copy than the installed package. The plugin works; npm's update brings the package level. */
 function aheadWarn(c: NonNullable<CheckRow["copy"]>, r: { old: string; pkg: string }): Check {
-  return { name: "copy", ok: true, warn: true, detail: `${c.host} runs token-vault ${r.old}, the installed package is ${r.pkg}; update the package: npm install -g token-vault@${channelOf(r.old)}` };
+  return { name: "copy", ok: true, warn: true, detail: `${c.host} runs token-saver ${r.old}, the installed package is ${r.pkg}; update the package: npm install -g token-saver@${channelOf(r.old)}` };
 }
 
 /** D-US-1: a host that runs a copy of the package must run the installed version. No record, no check: list covers it. */
@@ -728,7 +728,7 @@ function copyCheck(row: CheckRow, pkgDir: string): Check | undefined {
   if (r === undefined || "name" in r) return r;
   const c = row.copy as NonNullable<CheckRow["copy"]>;
   if (r.ahead) return aheadWarn(c, r);
-  return { name: "copy", ok: false, detail: `${c.host} runs token-vault ${r.old}, the installed package is ${r.pkg}; run ${copyFix(c)}` };
+  return { name: "copy", ok: false, detail: `${c.host} runs token-saver ${r.old}, the installed package is ${r.pkg}; run ${copyFix(c)}` };
 }
 
 /** #1338: setup ran the host's own update and the copy is still old. The good install stays: a WARN with the exact commands. */
@@ -738,7 +738,7 @@ function copyWarn(row: CheckRow, pkgDir: string, refreshNotes: string[]): Check 
   const c = row.copy as NonNullable<CheckRow["copy"]>;
   if (r.ahead) return aheadWarn(c, r);
   const why = refreshNotes.length ? ` (${refreshNotes.join("; ")})` : "";
-  return { name: "copy", ok: true, warn: true, detail: `${c.host} still runs token-vault ${r.old}, the installed package is ${r.pkg}${why}; run ${copyFix(c)}` };
+  return { name: "copy", ok: true, warn: true, detail: `${c.host} still runs token-saver ${r.old}, the installed package is ${r.pkg}${why}; run ${copyFix(c)}` };
 }
 
 // #1328 D-NODE-OLD-1: a server that lists only ctx_doctor runs in degraded mode (server.ts isDegraded): its Node is
@@ -786,7 +786,7 @@ function mcpCheck(cmd: string[], env: SetupContext["env"]): Promise<Check> {
       }
     });
     child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
-      protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "token-vault-setup", version: "2.0.0" } } }) + "\n");
+      protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "token-saver-setup", version: "2.0.0" } } }) + "\n");
   });
 }
 
@@ -864,7 +864,7 @@ function hookRegisteredCheck(row: CheckRow, env: SetupContext["env"], list: Chec
     const l = row.listCommand;
     if (!l) return { name: "hook-registered", ok: false, detail: `no list command for ${row.id}` };
     if (!list) return { name: "hook-registered", ok: false, detail: `${l.bin} is not on PATH, so the hooks cannot be checked` };
-    return { name: "hook-registered", ok: list.ok, detail: list.ok ? undefined : `${list.detail ?? `${l.bin} ${l.args.join(" ")} does not list token-vault`} (hooks ship in ${h.via})` };
+    return { name: "hook-registered", ok: list.ok, detail: list.ok ? undefined : `${list.detail ?? `${l.bin} ${l.args.join(" ")} does not list token-saver`} (hooks ship in ${h.via})` };
   }
   const edits: FileEdit[] = [];
   try { planHookInstall(row, edits, env); } catch (e) { return { name: "hook-registered", ok: false, detail: (e as Error).message }; }
@@ -872,11 +872,11 @@ function hookRegisteredCheck(row: CheckRow, env: SetupContext["env"], list: Chec
   const kept = !edits.length && h.kind === "plugin-list" ? pluginListIssue(h) : undefined;
   if (!edits.length) return kept === undefined ? { name: "hook-registered", ok: true } : { name: "hook-registered", ok: false, detail: kept };
   const trust = h.kind === "file" ? h.trust : undefined;
-  if (trust && edits.every((e) => e.file === trust && e.changes.every((c) => isTrust(row, c)))) return { name: "hook-registered", ok: false, detail: `${h.file}: the token-vault hooks are not trusted in ${trust}; re-run setup` };
+  if (trust && edits.every((e) => e.file === trust && e.changes.every((c) => isTrust(row, c)))) return { name: "hook-registered", ok: false, detail: `${h.file}: the token-saver hooks are not trusted in ${trust}; re-run setup` };
   const issue = h.kind === "plugin-list" ? pluginListIssue(h) : h.kind === "file" && row.id === "kiro" ? kiroDisabledIssue(h) : undefined;
-  // D-OC2-NATIVE-CMD-1: on OpenCode 2 the native command is `opencode plugin add token-vault` (the 1.19 form is an error there).
+  // D-OC2-NATIVE-CMD-1: on OpenCode 2 the native command is `opencode plugin add token-saver` (the 1.19 form is an error there).
   const oc2 = issue === undefined && row.id === "opencode" && h.kind === "plugin-list" && hostBin("opencode", env).file !== undefined && opencodeMajor("opencode", env) >= 2;
-  return { name: "hook-registered", ok: false, detail: issue ?? `${h.file} lacks the token-vault hook entry${oc2 ? "; run: opencode plugin add token-vault" : ""}` };
+  return { name: "hook-registered", ok: false, detail: issue ?? `${h.file} lacks the token-saver hook entry${oc2 ? "; run: opencode plugin add token-saver" : ""}` };
 }
 
 /**
@@ -971,7 +971,7 @@ function codexJsonState(n: NativePlugin, text: string): NativeState {
 }
 
 /** qwen 0.26.1 / gemini 0.65.0 extensions list: a block per extension. A header line starts in column 0 ("<mark> <name>
- *  (<version>)"); its indented lines follow. Only the header names the extension: an indented "token-vault" is an MCP
+ *  (<version>)"); its indented lines follow. Only the header names the extension: an indented "token-saver" is an MCP
  *  server another extension ships. */
 function extensionState(n: NativePlugin, text: string): NativeStatus {
   let mine = false;
@@ -1017,7 +1017,7 @@ function unlistedExtension(n: NativePlugin, env: SetupContext["env"], home: stri
   if (!existsSync(path.join(dir, "gemini-extension.json"))) return undefined;
   const cmd = [n.bin, ...n.args].join(" ");
   const first = out.split("\n").map((l) => l.trim()).find((l) => l.length)?.slice(0, 300) ?? `exit ${status}`;
-  return { dir, note: `token-vault is installed in ${dir}, and ${cmd} answered "${first}" in place of the extension list; run ${cmd} in a terminal and fix that answer (gemini auth)` };
+  return { dir, note: `token-saver is installed in ${dir}, and ${cmd} answered "${first}" in place of the extension list; run ${cmd} in a terminal and fix that answer (gemini auth)` };
 }
 
 const EXT_ENABLEMENT_FILE = "extension-enablement.json";
@@ -1101,7 +1101,7 @@ function nativeState(row: CheckRow, env: SetupContext["env"], home: string, pkgD
     const unlisted = unlistedExtension(n, env, home, out, r.status);
     if (!unlisted) return st;
     const en = geminiEnablement(n, env, home, process.cwd());
-    if (en.bad) return { ...none, stopped: `${en.file} is not valid JSON, so gemini cannot read which projects enable token-vault; fix that file. ${unlisted.note}` };
+    if (en.bad) return { ...none, stopped: `${en.file} is not valid JSON, so gemini cannot read which projects enable token-saver; fix that file. ${unlisted.note}` };
     return { state: en.on ? "enabled" : "disabled", workspaceOff: false, disk: { ...unlisted, enablement: en.file } };
   }
   if (r.status !== 0) return none;
@@ -1127,9 +1127,9 @@ async function nativeResult(row: CheckRow, ctx: SetupContext, apply?: { run: Run
   if (state === "disabled") {
     if (!n.enable) return undefined;
     if (disk) return { id: row.id, status: "FAIL", v1: [], changes: [], checks: [], bin,
-      reason: `token-vault is installed in ${disk.dir} but disabled for ${process.cwd()} in ${disk.enablement}, run ${n.bin} ${n.enable.join(" ")}` };
+      reason: `token-saver is installed in ${disk.dir} but disabled for ${process.cwd()} in ${disk.enablement}, run ${n.bin} ${n.enable.join(" ")}` };
     return { id: row.id, status: "FAIL", v1: [], changes: [], checks: [], bin,
-      reason: `token-vault is installed but disabled in ${n.bin}, run ${n.bin} ${n.enable.join(" ")}` };
+      reason: `token-saver is installed but disabled in ${n.bin}, run ${n.bin} ${n.enable.join(" ")}` };
   }
   const res: AgentResult = { id: row.id, status: "PASS", v1: [], changes: [], checks: [], bin };
   let hooks = n.hookTrust ? await listPluginHooks(ctx.env, n.plugin, ctx.home) : undefined;
@@ -1210,7 +1210,7 @@ async function codexCacheResult(row: CheckRow, ctx: SetupContext, apply?: { run:
   res.changes = edits.flatMap((e) => e.changes);
   const plugin = `the codex plugin in ${codexPluginHomeOf(ctx.pkgDir)} runs the MCP server and the hooks`;
   if (!apply && found.length) {
-    res.checks = found.map((f) => ({ name: "pinned-entry", ok: false, detail: `${f}; ${plugin}, this entry runs a second copy and its path goes away on a plugin update; run: token-vault setup` }));
+    res.checks = found.map((f) => ({ name: "pinned-entry", ok: false, detail: `${f}; ${plugin}, this entry runs a second copy and its path goes away on a plugin update; run: token-saver setup` }));
     return { ...res, status: "FAIL", reason: res.checks.map((c) => `${c.name}: ${c.detail}`).join("; ") };
   }
   if (apply && !apply.dryRun) {
@@ -1249,11 +1249,11 @@ function trustPluginHooks(row: CheckRow, ctx: SetupContext, apply: { run: Run; d
 /** D-NI-GEMINI-GATE-1: why gemini would not run an installed, enabled extension's hooks (undefined: nothing gates them). */
 function geminiGate(n: NativePlugin, ctx: SetupContext, workspaceOff: boolean): string | undefined {
   if (n.bin === "qwen") { // D-NI-QWEN-GATE-1
-    if (workspaceOff && n.enable) return `qwen runs no hook: token-vault is disabled for this workspace; run ${n.bin} ${n.enable.join(" ")}`;
+    if (workspaceOff && n.enable) return `qwen runs no hook: token-saver is disabled for this workspace; run ${n.bin} ${n.enable.join(" ")}`;
     return qwenHooksOff(ctx.env, ctx.home, process.cwd());
   }
   if (n.bin !== "gemini") return undefined;
-  if (workspaceOff && n.enable) return `gemini lists token-vault disabled for this workspace, so it runs no hook; run ${n.bin} ${n.enable.join(" ")} --scope workspace`;
+  if (workspaceOff && n.enable) return `gemini lists token-saver disabled for this workspace, so it runs no hook; run ${n.bin} ${n.enable.join(" ")} --scope workspace`;
   return geminiSettingsGate(ctx.env, ctx.home, process.cwd());
 }
 
@@ -1281,14 +1281,14 @@ async function copilotEnabledCheck(row: CheckRow, ctx: SetupContext): Promise<Ch
   if (h.kind !== "file" || !settings) return { name, ok: true };
   const hooks = await listCopilotHooks(ctx.env, h.file, ctx.home);
   if (hooks === undefined) return { name, ok: true, warn: true, detail: "copilot did not report hook state (copilot --server --stdio hooks.discover)" };
-  if (!hooks.length) return { name, ok: false, detail: `copilot lists no token-vault hook from ${h.file}; ${UNTRUSTED_FIX}` };
+  if (!hooks.length) return { name, ok: false, detail: `copilot lists no token-saver hook from ${h.file}; ${UNTRUSTED_FIX}` };
   const bad = hooks.filter((x) => !x.enabled);
   if (!bad.length) return { name, ok: true };
   let doc: unknown;
   try { const t = readOr(settings); doc = t === undefined ? {} : parseHostConfig(row.id, settings, t, "jsonc"); } catch { doc = {}; }
   if (isObjSetup(doc) && doc.disableAllHooks === true) return { name, ok: false, detail: `${settings} sets disableAllHooks, so copilot runs no hook; set it to false` };
-  if (bad.every((x) => x.disableKey !== undefined)) return { name, ok: false, detail: `${bad.length} of ${hooks.length} token-vault hooks disabled in ${settings} disabledHooks, so they do not run; ${UNTRUSTED_FIX}` };
-  return { name, ok: false, detail: `copilot lists ${bad.length} of ${hooks.length} token-vault hooks disabled by a policy, so they do not run` };
+  if (bad.every((x) => x.disableKey !== undefined)) return { name, ok: false, detail: `${bad.length} of ${hooks.length} token-saver hooks disabled in ${settings} disabledHooks, so they do not run; ${UNTRUSTED_FIX}` };
+  return { name, ok: false, detail: `copilot lists ${bad.length} of ${hooks.length} token-saver hooks disabled by a policy, so they do not run` };
 }
 
 /** D-HF-COPILOT-ENABLED-1: drop the keys of our own hook file from settings.json `disabledHooks`; every other key and setting stays. */
@@ -1582,7 +1582,7 @@ export async function runSetup(opts: SetupOptions): Promise<SetupResult> {
   const ids = opts.agents ?? detectAgents(reg, ctx);
   const root = dataRootOf(ctx.env, ctx.home); // #1318 D-DATA-DIR-ENV-1
   if (!opts.dryRun) {
-    const held = takeLock(root, runId, "token-vault setup again");
+    const held = takeLock(root, runId, "token-saver setup again");
     if (held) return { exitCode: 1, agents: [], error: held };
   }
   const run = new Run(root, runId);
@@ -1691,8 +1691,8 @@ async function setupRow(row: CheckRow, ctx: SetupContext, run: Run, dryRun: bool
 
 /** doctor (read-only): plan each agent without writing; pending changes or v1 entries are a FAIL that names the
  *  setup command; an agent with nothing to change runs the same verify checks as setup. */
-export const V1_FORM_REASON = "old token-vault entry, run: token-vault setup";
-export const NOT_SET_UP_REASON = "not set up, run token-vault setup";
+export const V1_FORM_REASON = "old token-saver entry, run: token-saver setup";
+export const NOT_SET_UP_REASON = "not set up, run token-saver setup";
 export async function runDoctor(opts: SetupOptions): Promise<SetupResult> {
   const ctx: SetupContext = { home: opts.home, pkgDir: opts.pkgDir, env: opts.env, cwd: opts.cwd };
   const reg = buildRegistry(ctx);
@@ -1760,7 +1760,7 @@ function missingPinnedChecks(row: CheckRow): Check[] {
     if (isObj(doc)) walk(doc.hooks);
   }
   return [...new Set(paths)].filter((f) => path.isAbsolute(f) && !existsSync(f))
-    .map((f) => ({ name: "missing-file", ok: false, detail: `${f} does not exist (a Codex plugin update replaces its version dir); run: token-vault setup` }));
+    .map((f) => ({ name: "missing-file", ok: false, detail: `${f} does not exist (a Codex plugin update replaces its version dir); run: token-saver setup` }));
 }
 
 /** The hook.mjs path in an own hook command: from the quote or space before it up to HOOK_BUNDLE. */
@@ -1778,10 +1778,10 @@ function notSetUpReason(row: CheckRow, res: AgentResult, env: SetupContext["env"
   const oc2 = missing && hostBin("opencode", env).file !== undefined && opencodeMajor("opencode", env) >= 2;
   // D-R54-OC-PLUGINS-DIR-1 (review round 1): a plugins dir file of ours that OpenCode cannot load is named with what it needs.
   const dead = missing ? opencodeDirPlugins(opencodePluginDirs(path.dirname(h.file), h.worktree)).find((p) => !p.loads) : undefined;
-  const hint = dead ? `; ${dead.file} loads token-vault once ${OPENCODE_PACKAGE_DIR_HINT} is next to it or above it` : "";
-  if (oc2) return `${NOT_SET_UP_REASON}, or run: opencode plugin add token-vault${hint}`;
+  const hint = dead ? `; ${dead.file} loads token-saver once ${OPENCODE_PACKAGE_DIR_HINT} is next to it or above it` : "";
+  if (oc2) return `${NOT_SET_UP_REASON}, or run: opencode plugin add token-saver${hint}`;
   if (hint) return NOT_SET_UP_REASON + hint;
-  // D-R44-GEMINI-NATIVE-CMD-1 (host audit gemini-1): gemini is on PATH and lists no token-vault extension, so the fix
+  // D-R44-GEMINI-NATIVE-CMD-1 (host audit gemini-1): gemini is on PATH and lists no token-saver extension, so the fix
   // line names the host's own install command too.
   if (row.id === "gemini" && hostBin("gemini", env).file !== undefined) return `${NOT_SET_UP_REASON}, or run: ${NATIVE_INSTALL.gemini[0]}`;
   return NOT_SET_UP_REASON;
@@ -1821,7 +1821,7 @@ export function runRemove(opts: { home: string; env?: SetupContext["env"] }): { 
   const root = dataRootOf(env, opts.home); // #1318 D-DATA-DIR-ENV-1
   const base = path.join(root, BACKUP_DIR);
   if (!existsSync(base)) return { exitCode: 0, restored: 0 };
-  const held = takeLock(root, "remove", "token-vault setup --remove --yes again");
+  const held = takeLock(root, "remove", "token-saver setup --remove --yes again");
   if (held) return { exitCode: 1, restored: 0, error: held };
   let restored = 0;
   try {

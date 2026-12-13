@@ -229,7 +229,7 @@ export function tomlTableSpans(text: string): TomlSpan[] {
   return scanToml(text).tables;
 }
 
-/** The canonical header text of a table path: `[mcp_servers.token-vault]`. */
+/** The canonical header text of a table path: `[mcp_servers.token-saver]`. */
 export function tomlHeaderText(path: readonly string[]): string {
   return "[" + path.map(tomlHeaderKey).join(".") + "]";
 }
@@ -562,7 +562,7 @@ export function editHostConfigText(agent: AgentId, path: string, text: string, f
   return applyEdits(agent, path, text, format, wanted);
 }
 
-/** impl/07 §2: regenerate only token-vault's own entries; every other key and user value is kept. */
+/** impl/07 §2: regenerate only token-saver's own entries; every other key and user value is kept. */
 export function mergeOwnEntries(agent: AgentId, current: string, format: HostConfigFormat, row: AdapterRow, accept: OwnAccept = {}): HostConfigResult {
   const parsed = parseHostConfig(row.id, HOST_CONFIG_TEXT_PATH, current, format);
   const wanted = ownTargets(agent, accept).map((t): [KeyPath, unknown] => [t.key, t.next(hostConfigValueAt(parsed, t.key))]);

@@ -50,7 +50,7 @@ export function maskLine(line: string): string {
   return at === -1 ? DOCTOR_MASK : line.slice(0, at + 1) + " " + DOCTOR_MASK;
 }
 
-/** One line above the table: token-vault version and sha, agent and version, OS-arch, Node, shell. */
+/** One line above the table: token-saver version and sha, agent and version, OS-arch, Node, shell. */
 /** The runtime the server runs on and, under Bun, the PATH node that ctx_execute javascript runs (null: none on PATH). */
 export interface RuntimeInfo { node: string; bun?: string; pathNode?: string | null; }
 
@@ -78,7 +78,7 @@ export function environmentLine(ctx: ToolContext, adapter: AdapterRow, env: Node
     : client.name === adapter.id ? `${adapter.id} ${client.version}` : `${adapter.id} ${client.version} (client ${client.name})`;
   const shell = env.SHELL ?? env.ComSpec ?? "sh";
   // D-DOCTOR-FIX-1: two lines, so each fits 80 columns: what runs, then where it runs.
-  const what = `${DOCTOR_ENV_PREFIX}token-vault ${version ?? "source checkout"} (${sha}), agent ${agent}\n`;
+  const what = `${DOCTOR_ENV_PREFIX}token-saver ${version ?? "source checkout"} (${sha}), agent ${agent}\n`;
   const os = `${DOCTOR_ENV_PREFIX}${process.platform}-${process.arch}`;
   if (rt.bun === undefined) return what + `${os}, Node ${rt.node}, shell ${shell}`;
   const pathNode = rt.pathNode === null || rt.pathNode === undefined ? "ctx_execute node: none on PATH" : `ctx_execute node ${rt.pathNode} (PATH)`;
@@ -141,7 +141,7 @@ async function journalRows(ctx: ToolContext): Promise<string[]> {
   }
 }
 
-/** The agent's config files that hold token-vault, with only the lines that name it (masked). */
+/** The agent's config files that hold token-saver, with only the lines that name it (masked). */
 function agentConfig(adapter: AdapterRow, env: NodeJS.ProcessEnv, worktree: string): string[] {
   const home = homeDirOf(env);
   const files = configPaths(adapter, env, worktree);
@@ -157,7 +157,7 @@ function agentConfig(adapter: AdapterRow, env: NodeJS.ProcessEnv, worktree: stri
     if (!existsSync(f.path)) { out.push(`${f.label}: ${f.path} (absent)`); continue; }
     let text = "";
     try { text = readFileSync(f.path, "utf8"); } catch (err) { out.push(`${f.label}: ${f.path} (read: ${err instanceof Error ? err.message : String(err)})`); continue; }
-    const hit = text.split("\n").filter((l) => l.includes("token-vault") || l.includes("hook.mjs") || (adapter.id === "codex" && l.includes("trust")));
+    const hit = text.split("\n").filter((l) => l.includes("token-saver") || l.includes("hook.mjs") || (adapter.id === "codex" && l.includes("trust")));
     out.push(`${f.label}: ${f.path} (${hit.length} matching lines)`);
     for (const l of hit.slice(0, DOCTOR_CONFIG_LINES)) out.push("    " + maskLine(l.trimEnd()));
   }
@@ -213,7 +213,7 @@ export async function buildIssueBody(i: IssueInput): Promise<string> {
     "Steps": [
       "Reproduced: <yes (2 of 2) or 1 of 2>",
       "Prompt or command: <the agent fills this in: the exact prompt or command>",
-      "Actual: <the agent fills this in: what token-vault did, with the byte count>",
+      "Actual: <the agent fills this in: what token-saver did, with the byte count>",
       "Repro script (fresh HOME, native install for " + agent + "):",
       "```sh",
       'export HOME="$(mktemp -d)"',
@@ -224,7 +224,7 @@ export async function buildIssueBody(i: IssueInput): Promise<string> {
     ],
     "Environment": [
       i.envLine,
-      `token-vault bundle: ${i.bundleDir}`,
+      `token-saver bundle: ${i.bundleDir}`,
       `Install route: ${install.join(" && ")}`,
       `git: ${gitVersion(i.env)}`,
       ...pathTools,

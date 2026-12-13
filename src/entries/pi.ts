@@ -78,7 +78,7 @@ function appendPayload(base: unknown, payload: string): string | unknown[] {
 // <mcp_servers> would be lost. There the payload is our own named section and the return carries no systemPrompt;
 // the section bytes repeat each turn, so Pi sends no diff and the prefix stays stable (ADR-0021). A host with no
 // sections channel (Pi 0.73.1, Pi-Bolt, OMP), or a prompt another extension already forced, gets base + payload.
-const SECTION = "token_vault";
+const SECTION = "token_saver";
 
 // D-1431-PI-RESTART-1: the SessionStart resume hint as Pi gets it (bare tool names, dispatch withPrefix).
 const RESUME_TEXT = RESUME_HINT.split(TOOL_PREFIX_SLOT).join(TOOL_NAME_PREFIX);

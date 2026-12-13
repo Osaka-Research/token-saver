@@ -131,10 +131,10 @@ export function marketplaceChoice(env: NodeJS.ProcessEnv, worktree?: string): Ma
 }
 
 // marketplace (D-DOC-D3-ROOT-1, supersedes the parent-dir pick of D-M5-O1-1): Claude Code copies the plugin to
-// <claude dir>/plugins/cache/<marketplace>/token-vault/<version> and records that dir as installPath. Order:
+// <claude dir>/plugins/cache/<marketplace>/token-saver/<version> and records that dir as installPath. Order:
 //   1. the host record, through marketplaceChoice (D-DOC-D3-SCOPE-1). No pick: PLUGIN_ROOT_MISSING with the dirs.
 //   2. no record: the running bundle's own dir, when it sits inside the plugin cache and holds the server script.
-//   3. no record, flat cache <marketplace>/token-vault that holds no version dir (npm/flat layout, D-M5-O1-1).
+//   3. no record, flat cache <marketplace>/token-saver that holds no version dir (npm/flat layout, D-M5-O1-1).
 function marketplaceRoot(adapter: RootInput, env: NodeJS.ProcessEnv, worktree?: string): string {
   const claudeDir = claudeDirOf(env, requireHomeDir(env));
   const plugins = join(claudeDir, HOST_PLUGINS_DIR_NAME);

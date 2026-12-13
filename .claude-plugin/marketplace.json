@@ -1,17 +1,17 @@
 {
-  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
-  "name": "token-vault",
+  "description": "Token Saver by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "name": "token-saver",
   "owner": {
-    "name": "token-vault"
+    "name": "token-saver"
   },
   "plugins": [
     {
       "author": {
         "name": "Osaka Research (derived from Mert Koseoglu / context-mode)",
-        "url": "https://osaka-research.github.io/token-vault/"
+        "url": "https://osaka-research.github.io/token-saver/"
       },
-      "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
-      "name": "token-vault",
+      "description": "Token Saver by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+      "name": "token-saver",
       "source": "./plugins/claude-code",
       "version": "1.0.0",
       "keywords": [
@@ -28,7 +28,7 @@
         "omp",
         "mcp",
         "context-window",
-        "token-vault",
+        "token-saver",
         "osaka-research",
         "sandbox",
         "fts5",

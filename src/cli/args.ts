@@ -31,7 +31,7 @@ export class UsageError extends Error {}
 function badAgent(name: string): UsageError {
   const h = unsupportedHostByName(name);
   if (h !== undefined) return new UsageError(UNSUPPORTED_SETUP_LINE(h.name));
-  return new UsageError(`unknown agent "${name}".${suggest(name, AGENT_IDS)} ${SUPPORTED_AGENTS_LINE} Run token-vault setup --list.`);
+  return new UsageError(`unknown agent "${name}".${suggest(name, AGENT_IDS)} ${SUPPORTED_AGENTS_LINE} Run token-saver setup --list.`);
 }
 
 /** Levenshtein distance, small inputs only (commands, flags, agent ids). */
@@ -67,7 +67,7 @@ export function parseFlags(cmd: Command, argv: readonly string[]): Flags {
     const name = eq > 0 ? raw.slice(0, eq) : raw;
     if (!FLAGS[cmd].includes(name)) {
       const kind = name.startsWith("-") ? "option" : "argument";
-      throw new UsageError(`unknown ${kind} "${name}" for token-vault ${cmd}.${name.startsWith("-") ? suggest(name, FLAGS[cmd]) : ""}`);
+      throw new UsageError(`unknown ${kind} "${name}" for token-saver ${cmd}.${name.startsWith("-") ? suggest(name, FLAGS[cmd]) : ""}`);
     }
     let value: string | undefined;
     if (VALUE_FLAGS.has(name)) {
@@ -120,28 +120,28 @@ const EXIT_CODES = `Exit codes:
   130  stopped with Ctrl-C (the agent in progress is rolled back)
 `;
 
-export const HELP_MAIN = `Usage: token-vault <command> [options]
+export const HELP_MAIN = `Usage: token-saver <command> [options]
 
 Commands:
   setup                       Find your agents, show the plan, apply it, verify each agent
   doctor                      Check every agent; changes nothing
-  upgrade                     Install the newest token-vault from npm, then repair each agent
+  upgrade                     Install the newest token-saver from npm, then repair each agent
   server [--agent <id>]       Run the MCP server on stdio (alias: mcp)
   hook --agent <id>           Run one hook call: JSON on stdin, answer on stdout
-  hook <platform> <event>     Old form of hook; still works, run token-vault setup to update it
+  hook <platform> <event>     Old form of hook; still works, run token-saver setup to update it
 
 Options:
-  -h, --help                  Show this help (token-vault <command> --help for a command)
+  -h, --help                  Show this help (token-saver <command> --help for a command)
   -v, --version               Show the version
 
 ${EXIT_CODES}
 Examples:
-  token-vault setup
-  token-vault doctor --agents codex
-  token-vault server --agent codex
+  token-saver setup
+  token-saver doctor --agents codex
+  token-saver server --agent codex
 `;
 
-const COMMON_HELP = `  --agents <ids>     Only these agents, comma-separated (ids: token-vault setup --list)
+const COMMON_HELP = `  --agents <ids>     Only these agents, comma-separated (ids: token-saver setup --list)
   -y, --yes          Do not ask; apply
   --no-input         Never prompt; exit 2 if an answer is needed
   --json             Write only JSON to stdout
@@ -153,7 +153,7 @@ const COMMON_HELP = `  --agents <ids>     Only these agents, comma-separated (id
 `;
 
 export const HELP: Readonly<Record<Command, string>> = {
-  setup: `Usage: token-vault setup [options]
+  setup: `Usage: token-saver setup [options]
 
 Find your agents, show the plan, apply it, then verify each agent (MCP handshake, one hook call).
 A failed agent is rolled back byte for byte. Instruction files (CLAUDE.md, AGENTS.md, ...) are never touched.
@@ -167,27 +167,27 @@ Options:
 ${COMMON_HELP}
 ${EXIT_CODES}
 Examples:
-  token-vault setup
-  token-vault setup --yes --agents codex,claude-code
-  token-vault setup --dry-run --json
-  token-vault setup --print codex
+  token-saver setup
+  token-saver setup --yes --agents codex,claude-code
+  token-saver setup --dry-run --json
+  token-saver setup --print codex
 `,
-  doctor: `Usage: token-vault doctor [options]
+  doctor: `Usage: token-saver doctor [options]
 
-Check each agent: config entry, old token-vault entries, MCP handshake, one hook call. Changes nothing.
-On a TTY, a failed agent gets one question: fix now (runs token-vault setup for that agent).
+Check each agent: config entry, old token-saver entries, MCP handshake, one hook call. Changes nothing.
+On a TTY, a failed agent gets one question: fix now (runs token-saver setup for that agent).
 
 Options:
 ${COMMON_HELP}
 ${EXIT_CODES}
 Examples:
-  token-vault doctor
-  token-vault doctor --agents codex --json
-  token-vault doctor --no-input
+  token-saver doctor
+  token-saver doctor --agents codex --json
+  token-saver doctor --no-input
 `,
-  upgrade: `Usage: token-vault upgrade [options]
+  upgrade: `Usage: token-saver upgrade [options]
 
-Run npm i -g token-vault@<tag>, then the new version runs token-vault setup --repair.
+Run npm i -g token-saver@<tag>, then the new version runs token-saver setup --repair.
 
 Options:
   --tag <tag>        npm dist-tag or version to install (default: the dist-tag of this version)
@@ -195,8 +195,8 @@ Options:
 ${COMMON_HELP}
 ${EXIT_CODES}
 Examples:
-  token-vault upgrade
-  token-vault upgrade --tag next --yes
-  token-vault upgrade --dry-run
+  token-saver upgrade
+  token-saver upgrade --tag next --yes
+  token-saver upgrade --dry-run
 `,
 };

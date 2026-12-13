@@ -23,7 +23,7 @@ export function ownJournal(): OwnJournal {
     } catch (err) {
       // The reply already reached the host; a lost row is reported, never turned into a tool failure.
       // D-1477-INPROC-STDERR-1: this entry runs in the host process, so the report goes to hook-errors.log, not its TUI.
-      reportDetached(project.agent, "journal", err, "token-vault: no journal row: " + (err instanceof Error ? err.message : String(err)) + "\n");
+      reportDetached(project.agent, "journal", err, "token-saver: no journal row: " + (err instanceof Error ? err.message : String(err)) + "\n");
     }
   };
 }

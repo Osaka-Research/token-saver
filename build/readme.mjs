@@ -5,7 +5,7 @@
 // stay out of the tarball). Targets that are already absolute, anchors, mailto: and data: stay. Fenced code stays. No regex:
 // plain index scans over one line at a time.
 import { isReleaseVersion } from "../scripts/release/release-tags.mjs";
-export const REPO_SLUG = "Osaka-Research/token-vault";
+export const REPO_SLUG = "Osaka-Research/token-saver";
 export const blobBase = (version) => `https://github.com/${REPO_SLUG}/blob/v${version}/`;
 export const rawBase = (version) => `https://raw.githubusercontent.com/${REPO_SLUG}/v${version}/`;
 

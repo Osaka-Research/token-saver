@@ -13,7 +13,7 @@ import path16 from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // src/core/contracts/constants.ts
-var SERVER_KEY = "token-vault";
+var SERVER_KEY = "token-saver";
 var TOOL_ORDER = Object.freeze(["ctx_execute", "ctx_batch", "ctx_index", "ctx_search", "ctx_resume", "ctx_stats", "ctx_doctor", "ctx_upgrade", "ctx_purge"]);
 var OUTPUT_CAP = 16384;
 var RANGE_READ_TOOLS = Object.freeze(["Read", "view"]);
@@ -164,8 +164,8 @@ var PLAIN_OUTPUT_ENV = Object.freeze({ NO_COLOR: "1", FORCE_COLOR: "0" });
 var HOST_SESSION_ENV = Object.freeze({ "claude-code": "CLAUDE_CODE_SESSION_ID" });
 var HOST_SESSION_META = Object.freeze({ zcode: "session_id" });
 var NODE_MIN = "24.15.0";
-var DATA_ROOT = "~/.token-vault";
-var DATA_DIR_ENV = "TOKEN_VAULT_DATA_DIR";
+var DATA_ROOT = "~/.token-saver";
+var DATA_DIR_ENV = "TOKEN_SAVER_DATA_DIR";
 var HOST_PLUGINS_DIR_NAME = "plugins";
 var INSTALLED_PLUGINS_FILE = "installed_plugins.json";
 var PROJECT_PLUGIN_SCOPES = Object.freeze(["local", "project"]);
@@ -277,7 +277,7 @@ var STATS_WAYS = Object.freeze([
 ]);
 var STATS_INDEX_TOOLS = Object.freeze(["ctx_index", "ctx_search"]);
 var PURGE_SCOPES = Object.freeze(["session", "source", "project"]);
-var RELEASE_REPO_URL = "https://github.com/Osaka-Research/token-vault.git";
+var RELEASE_REPO_URL = "https://github.com/Osaka-Research/token-saver.git";
 var DOCTOR_CHECK_ORDER = Object.freeze(["D1", "D2", "D3", "D4", "D5", "D5b", "D6", "D7", "D8", "D9", "D10", "D11"]);
 var DOCTOR_LABEL = Object.freeze({
   D1: "version",
@@ -302,13 +302,13 @@ var D1_PRERELEASE_SEP = "-";
 var D1_DEFAULT_TAG = "latest";
 var D2_NODE_FIX = `nvm install ${NODE_MIN.split(".")[0]}, or install it from https://nodejs.org`;
 function D2_NODE_DETAIL(version) {
-  return `TokenVault needs Node ${NODE_MIN} or newer; you have ${version}`;
+  return `Token Saver needs Node ${NODE_MIN} or newer; you have ${version}`;
 }
 var D2_SQLITE_DETAIL = "node:sqlite failed to load";
 var D2_SQLITE_FIX = "run ctx_doctor";
 var D3_PARTS = Object.freeze(["MCP entry", "hook entries", "hook timeout"]);
 var PLUGIN_CACHE_DIR_NAME = "cache";
-var PLUGIN_MARKETPLACE_NAME = "token-vault";
+var PLUGIN_MARKETPLACE_NAME = "token-saver";
 var AGENT_HOME_DIR = Object.freeze({
   "claude-code": [".claude"],
   codex: [".codex"],
@@ -417,15 +417,15 @@ var UNSUPPORTED_HOSTS = Object.freeze([
     source: "v1.0.169:src/adapters/client-map.ts:23-25; detect.ts:213,600"
   })
 ]);
-var SUPPORTED_AGENTS_DOCS_URL = "https://github.com/Osaka-Research/token-vault/blob/main/docs/install/README.md";
+var SUPPORTED_AGENTS_DOCS_URL = "https://github.com/Osaka-Research/token-saver/blob/main/docs/install/README.md";
 var HOOK_HOST_FILE = Object.freeze({
   "claude-code": { root: "plugin", file: ["hooks", "claude-code.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
   codex: { root: "home", file: [".codex", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
   gemini: { root: "plugin", file: ["hooks", "hooks.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: false },
   qwen: { root: "plugin", file: ["hooks", "qwen.json"], key: ["hooks"], shape: "nested", timeoutKey: "timeout", matcher: true },
-  "copilot-cli": { root: "home", file: [".copilot", "hooks", "token-vault.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeoutSec", matcher: false },
-  vscode: { root: "home", file: [".copilot", "hooks", "token-vault-vscode.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeout", matcher: false },
-  kiro: { root: "home", file: [".kiro", "hooks", "token-vault.json"], key: ["hooks"], shape: "kiro", timeoutKey: "timeout", matcher: false },
+  "copilot-cli": { root: "home", file: [".copilot", "hooks", "token-saver.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeoutSec", matcher: false },
+  vscode: { root: "home", file: [".copilot", "hooks", "token-saver-vscode.json"], key: ["hooks"], shape: "flat", timeoutKey: "timeout", matcher: false },
+  kiro: { root: "home", file: [".kiro", "hooks", "token-saver.json"], key: ["hooks"], shape: "kiro", timeoutKey: "timeout", matcher: false },
   zcode: { root: "home", file: [".zcode", "cli", "config.json"], key: ["hooks", "events"], shape: "zcode", timeoutKey: "timeoutMs", matcher: true },
   pi: null,
   opencode: null,
@@ -445,21 +445,21 @@ var REGEX_ESCAPE = "\\";
 var CODEX_FEATURES_HOOKS_KEY = Object.freeze(["features", "hooks"]);
 var DB_SIBLING_SUFFIXES = Object.freeze(["", DB_WAL_SUFFIX, DB_SHM_SUFFIX]);
 var UPGRADE_HOST_COMMAND = Object.freeze({
-  "claude-code": "claude plugin marketplace update token-vault && claude plugin update token-vault@token-vault",
-  codex: "codex plugin marketplace upgrade token-vault",
-  gemini: "gemini extensions update token-vault",
-  qwen: "qwen extensions update token-vault",
+  "claude-code": "claude plugin marketplace update token-saver && claude plugin update token-saver@token-saver",
+  codex: "codex plugin marketplace upgrade token-saver",
+  gemini: "gemini extensions update token-saver",
+  qwen: "qwen extensions update token-saver",
   pi: "pi update --extensions",
-  omp: "omp plugin upgrade token-vault",
+  omp: "omp plugin upgrade token-saver",
   // ADR-0026 decision 4: OMP native update
   opencode: "opencode plugin update",
-  "copilot-cli": "npm i -g token-vault && token-vault setup --agents copilot-cli",
-  vscode: "npm i -g token-vault && token-vault setup --agents vscode",
-  kiro: "npm i -g token-vault && token-vault setup --agents kiro",
-  zcode: "npm i -g token-vault && token-vault setup --agents zcode"
+  "copilot-cli": "npm i -g token-saver && token-saver setup --agents copilot-cli",
+  vscode: "npm i -g token-saver && token-saver setup --agents vscode",
+  kiro: "npm i -g token-saver && token-saver setup --agents kiro",
+  zcode: "npm i -g token-saver && token-saver setup --agents zcode"
 });
-var PI_GIT_PACKAGE = "git:github.com/Osaka-Research/token-vault@release";
-var OPENCODE_GIT_SPEC = "git+https://github.com/Osaka-Research/token-vault.git#release";
+var PI_GIT_PACKAGE = "git:github.com/Osaka-Research/token-saver@release";
+var OPENCODE_GIT_SPEC = "git+https://github.com/Osaka-Research/token-saver.git#release";
 var V1_SCRIPT_NAMES = Object.freeze([
   "afteragentresponse.mjs",
   "aftermodel.mjs",
@@ -476,8 +476,8 @@ var V1_SCRIPT_NAMES = Object.freeze([
   "stop.mjs",
   "userpromptsubmit.mjs"
 ]);
-var V1_HOOK_COMMAND = "token-vault hook";
-var V1_CODEX_HOOK_COMMAND = "token-vault hook codex";
+var V1_HOOK_COMMAND = "token-saver hook";
+var V1_CODEX_HOOK_COMMAND = "token-saver hook codex";
 var V1_CODEX_HOOKS_DIR = Object.freeze(["hooks", "codex"]);
 var V1_CODEX_SCRIPT_NAMES = Object.freeze([
   "pretooluse.mjs",
@@ -487,18 +487,18 @@ var V1_CODEX_SCRIPT_NAMES = Object.freeze([
   "userpromptsubmit.mjs",
   "stop.mjs"
 ]);
-var V1_CACHE_HEAL_NAME = "token-vault-cache-heal";
+var V1_CACHE_HEAL_NAME = "token-saver-cache-heal";
 var V1_CACHE_HEAL_EXTS = Object.freeze([".mjs", ".sh"]);
-var V1_STATUSLINE_COMMAND = "token-vault statusline";
-var V1_PI_PACKAGE = "npm:token-vault";
+var V1_STATUSLINE_COMMAND = "token-saver statusline";
+var V1_PI_PACKAGE = "npm:token-saver";
 var PI_NPM_DIR = "npm";
 var PI_NODE_MODULES_DIR = "node_modules";
 var PI_PACKAGE_JSON_FILE = "package.json";
 var PI_CURRENT_MAJOR = 2;
-var V1_OPENCODE_PLUGIN_SPEC = "token-vault";
+var V1_OPENCODE_PLUGIN_SPEC = "token-saver";
 var OPENCODE_CACHE_PACKAGES_DIR = "packages";
 var OPENCODE_CACHE_HOME_SEGS = Object.freeze([".cache"]);
-var V1_TMP_PREFIX = "token-vault-";
+var V1_TMP_PREFIX = "token-saver-";
 var V1_TOML_SECTION_ROOT = "mcp_servers";
 var V1_HOOKS_DIR_NAME = "hooks";
 var SETTINGS_FILE = "settings.json";
@@ -520,7 +520,7 @@ var PI_CONFIG_DIR_ENV = "PI_CONFIG_DIR";
 var CONFIG_TOML_FILE = "config.toml";
 var CONFIG_JSON_FILE = "config.json";
 var ZCODE_CLI_DIR = "cli";
-var OWN_HOOK_FILE = "token-vault.json";
+var OWN_HOOK_FILE = "token-saver.json";
 var GITHUB_DIR_NAME = ".github";
 var VSCODE_DIR_NAME = ".vscode";
 var VSCODE_MCP_FILE = "mcp.json";
@@ -543,7 +543,7 @@ var OPENCODE_NPM_SPEC_PREFIX = `${SERVER_KEY}@`;
 var NPM_VERSION_SEP = "@";
 var OPENCODE_NPM_LATEST = `${OPENCODE_NPM_SPEC_PREFIX}latest`;
 var PI_NPM_LATEST = `${V1_PI_PACKAGE}${NPM_VERSION_SEP}latest`;
-var V1_DATA_DIR_NAME = "token-vault";
+var V1_DATA_DIR_NAME = "token-saver";
 var V1_DATA_ROOT_ENTRIES = Object.freeze(["content", "platform.json"]);
 var V1_SESSIONS_DIR_NAME = "sessions";
 var V1_BIN_COMMAND = SERVER_KEY;
@@ -556,28 +556,28 @@ var V1_PATH_SEPS = Object.freeze(["/", "\\"]);
 var HOST_SEP_TOKEN = "${/}";
 var HOOK_SCRIPT_SEPS = Object.freeze([...V1_PATH_SEPS, HOST_SEP_TOKEN]);
 var V1_REASON = Object.freeze({
-  hook: "old token-vault hook entry: command contains token-vault and an old script name or token-vault hook",
-  cacheHealHook: "old token-vault cache-heal SessionStart hook entry",
-  cacheHealFile: "old token-vault cache-heal script file",
-  statusLine: "old token-vault statusLine (token-vault statusline): report only, never removed",
-  mcpEntry: "old token-vault MCP entry mcpServers.token-vault",
-  codexHook: "old token-vault Codex hook entry: token-vault hook codex or hooks/codex/<event>.mjs",
-  codexToml: "old token-vault config.toml [mcp_servers.token-vault*] section",
-  hookFile: "old token-vault hook file token-vault.json (runs token-vault hook)",
-  vscodeMcp: "old token-vault MCP entry servers.token-vault in .vscode/mcp.json: report only, never removed",
-  kiroHook: "old Kiro hook entry: command contains token-vault and an old script name or token-vault hook",
-  kiroAgentFile: "old token-vault Kiro agent file agents/*.json with name token-vault",
-  kiroSteering: "old token-vault Kiro steering doc .kiro/steering/KIRO.md: manual review, report only, never removed",
-  piNpm: "old token-vault Pi package npm:token-vault",
-  opencodePlugin: "old token-vault OpenCode plugin spec token-vault",
-  piGit: "old token-vault Pi entry git:github.com/Osaka-Research/token-vault@release: ctx_upgrade replaces it with npm:token-vault@latest",
-  opencodeGit: "old token-vault OpenCode entry git+https://github.com/Osaka-Research/token-vault.git#release: ctx_upgrade replaces it with token-vault@latest",
-  zcodeHook: "old token-vault ZCode hook entry: command contains token-vault hook",
-  dataDir: "old token-vault data dir <agent home>/token-vault/",
-  dataDirShared: "old token-vault data dir ~/.gemini/token-vault/: delete only after a prompt (Antigravity shares it)",
-  dataRoot: "old token-vault content under ~/.token-vault/",
-  tmpFile: "old token-vault temp file token-vault-* under the OS temp dir: report only, safe to keep",
-  projectLink: "token-vault path in the project reached through a link: report only, upgrade keeps it as is and never follows a link"
+  hook: "old token-saver hook entry: command contains token-saver and an old script name or token-saver hook",
+  cacheHealHook: "old token-saver cache-heal SessionStart hook entry",
+  cacheHealFile: "old token-saver cache-heal script file",
+  statusLine: "old token-saver statusLine (token-saver statusline): report only, never removed",
+  mcpEntry: "old token-saver MCP entry mcpServers.token-saver",
+  codexHook: "old token-saver Codex hook entry: token-saver hook codex or hooks/codex/<event>.mjs",
+  codexToml: "old token-saver config.toml [mcp_servers.token-saver*] section",
+  hookFile: "old token-saver hook file token-saver.json (runs token-saver hook)",
+  vscodeMcp: "old token-saver MCP entry servers.token-saver in .vscode/mcp.json: report only, never removed",
+  kiroHook: "old Kiro hook entry: command contains token-saver and an old script name or token-saver hook",
+  kiroAgentFile: "old token-saver Kiro agent file agents/*.json with name token-saver",
+  kiroSteering: "old token-saver Kiro steering doc .kiro/steering/KIRO.md: manual review, report only, never removed",
+  piNpm: "old token-saver Pi package npm:token-saver",
+  opencodePlugin: "old token-saver OpenCode plugin spec token-saver",
+  piGit: "old token-saver Pi entry git:github.com/Osaka-Research/token-saver@release: ctx_upgrade replaces it with npm:token-saver@latest",
+  opencodeGit: "old token-saver OpenCode entry git+https://github.com/Osaka-Research/token-saver.git#release: ctx_upgrade replaces it with token-saver@latest",
+  zcodeHook: "old token-saver ZCode hook entry: command contains token-saver hook",
+  dataDir: "old token-saver data dir <agent home>/token-saver/",
+  dataDirShared: "old token-saver data dir ~/.gemini/token-saver/: delete only after a prompt (Antigravity shares it)",
+  dataRoot: "old token-saver content under ~/.token-saver/",
+  tmpFile: "old token-saver temp file token-saver-* under the OS temp dir: report only, safe to keep",
+  projectLink: "token-saver path in the project reached through a link: report only, upgrade keeps it as is and never follows a link"
 });
 var UPGRADE_REPORT_ONLY_REASONS = Object.freeze([V1_REASON.statusLine, V1_REASON.vscodeMcp, V1_REASON.dataDirShared, V1_REASON.tmpFile, V1_REASON.kiroSteering, V1_REASON.piGit, V1_REASON.opencodeGit, V1_REASON.projectLink]);
 var UPGRADE_KEEP_ASIDE_REASONS = Object.freeze([V1_REASON.dataDir, V1_REASON.dataRoot]);
@@ -632,14 +632,14 @@ var DOCTOR_NOTE_PREFIXES = Object.freeze([
   DOCTOR_URL_LINE,
   DOCTOR_RULES_LINE
 ]);
-var ISSUE_REPO_SLUG = "Osaka-Research/token-vault";
+var ISSUE_REPO_SLUG = "Osaka-Research/token-saver";
 var ISSUE_FORM_FILE = "agent-report.yml";
 var ISSUE_GUIDE_URL = `https://github.com/${ISSUE_REPO_SLUG}/blob/main/.github/AGENT_ISSUE.md`;
 var ISSUE_AGENT_RULES = Object.freeze([
-  'Search for the same problem first: `gh issue list -R Osaka-Research/token-vault --state all --search "<check id or error>"`. When one matches, add your facts there as a comment.',
+  'Search for the same problem first: `gh issue list -R Osaka-Research/token-saver --state all --search "<check id or error>"`. When one matches, add your facts there as a comment.',
   "File one bug per issue.",
   "Call the `ctx_doctor` tool and paste its full output unchanged in the `ctx-report` field.",
-  "Give the versions: token-vault, the agent, the OS and arch, and Node.",
+  "Give the versions: token-saver, the agent, the OS and arch, and Node.",
   "Write numbered repro steps that start from a fresh project (`mktemp -d`) and the agent's own install command.",
   "Give the exact command and its exact output in a fenced code block.",
   "Say what you expected and what happened instead.",
@@ -672,23 +672,23 @@ var DOCTOR_ENV_NAMES = Object.freeze([
 var DOCTOR_PATH_TOOLS = Object.freeze(["node", "git", "sh"]);
 var DOCTOR_SECRET_WORDS = Object.freeze(["token", "secret", "password", "apikey", "api_key", "authorization", "bearer"]);
 var NATIVE_INSTALL = Object.freeze({
-  "claude-code": ["claude plugin marketplace add Osaka-Research/token-vault", "claude plugin install token-vault@token-vault"],
-  codex: ["codex plugin marketplace add Osaka-Research/token-vault", "codex plugin add token-vault@token-vault"],
-  gemini: ["gemini extensions install https://github.com/Osaka-Research/token-vault"],
-  qwen: ["qwen extensions install https://github.com/Osaka-Research/token-vault:token-vault"],
-  opencode: ["opencode plugin add token-vault"],
-  pi: ["pi install npm:token-vault"],
-  omp: ["omp plugin install token-vault"],
+  "claude-code": ["claude plugin marketplace add Osaka-Research/token-saver", "claude plugin install token-saver@token-saver"],
+  codex: ["codex plugin marketplace add Osaka-Research/token-saver", "codex plugin add token-saver@token-saver"],
+  gemini: ["gemini extensions install https://github.com/Osaka-Research/token-saver"],
+  qwen: ["qwen extensions install https://github.com/Osaka-Research/token-saver:token-saver"],
+  opencode: ["opencode plugin add token-saver"],
+  pi: ["pi install npm:token-saver"],
+  omp: ["omp plugin install token-saver"],
   // ADR-0026 decision 4: OMP native install
-  "copilot-cli": ["npm i -g token-vault", "token-vault setup --agents copilot-cli"],
-  vscode: ["npm i -g token-vault", "token-vault setup --agents vscode"],
-  kiro: ["npm i -g token-vault", "token-vault setup --agents kiro"],
-  zcode: ["zcode plugins marketplace add Osaka-Research/token-vault", "zcode plugins install token-vault@token-vault"]
+  "copilot-cli": ["npm i -g token-saver", "token-saver setup --agents copilot-cli"],
+  vscode: ["npm i -g token-saver", "token-saver setup --agents vscode"],
+  kiro: ["npm i -g token-saver", "token-saver setup --agents kiro"],
+  zcode: ["zcode plugins marketplace add Osaka-Research/token-saver", "zcode plugins install token-saver@token-saver"]
 });
 var ISSUE_FORM_URL = `https://github.com/${ISSUE_REPO_SLUG}/issues/new?template=${ISSUE_FORM_FILE}`;
 
 // src/adapters/claude-code.ts
-var TOOL_NAME_PREFIX = "mcp__plugin_token-vault_token-vault__";
+var TOOL_NAME_PREFIX = "mcp__plugin_token-saver_token-saver__";
 var SHELL_TOOL_NAMES = Object.freeze(["Bash", "PowerShell"]);
 var POWERSHELL_TOOL = "PowerShell";
 var SHELL_CANONICAL = "Bash";
@@ -901,7 +901,7 @@ function encode(ev, d, _extra) {
 }
 
 // src/adapters/codex.ts
-var TOOL_NAME_PREFIX2 = "mcp__token_vault__";
+var TOOL_NAME_PREFIX2 = "mcp__token_saver__";
 var CODEX_SOURCES = { startup: "startup", resume: "resume", clear: "clear", compact: "compact", fork: "resume" };
 var STOP_EVENT = "Stop";
 var EMPTY = { stdout: "", exitCode: 0 };
@@ -918,7 +918,7 @@ function encode2(ev, d, _extra) {
 }
 
 // src/adapters/gemini.ts
-var TOOL_NAME_PREFIX3 = "mcp_token-vault_";
+var TOOL_NAME_PREFIX3 = "mcp_token-saver_";
 var GEMINI_EVENTS = {
   SessionStart: "SessionStart",
   BeforeAgent: "UserPromptSubmit",
@@ -930,7 +930,7 @@ var GEMINI_SOURCES = { startup: "startup", resume: "resume", clear: "clear" };
 var HINT_EVENTS = ["SessionStart", "UserPromptSubmit", "PostToolUse"];
 var DENY_EVENTS = ["UserPromptSubmit", "PreToolUse"];
 var EMPTY2 = { stdout: "", exitCode: 0 };
-var GEMINI_REPLACE_LEAD = "the tool ran and succeeded; token-vault indexed its full output, and this is the part that answers the call:\n";
+var GEMINI_REPLACE_LEAD = "the tool ran and succeeded; token-saver indexed its full output, and this is the part that answers the call:\n";
 function own(p3, key) {
   return Object.hasOwn(p3, key) ? p3[key] : void 0;
 }
@@ -1059,7 +1059,7 @@ function encode3(ev, d, _extra) {
 }
 
 // src/adapters/qwen.ts
-var TOOL_NAME_PREFIX4 = "mcp__token-vault__";
+var TOOL_NAME_PREFIX4 = "mcp__token-saver__";
 var QWEN_SOURCES = { startup: "startup", resume: "resume", clear: "clear", compact: "compact" };
 var NATIVE_TO_CANONICAL2 = {
   run_shell_command: "Bash",
@@ -1086,7 +1086,7 @@ function encode4(ev, d, _extra) {
 }
 
 // src/adapters/copilot-cli.ts
-var TOOL_NAME_PREFIX5 = "token-vault-";
+var TOOL_NAME_PREFIX5 = "token-saver-";
 var NATIVE_EVENTS = {
   sessionStart: { event: "SessionStart", casing: "camel", failure: false },
   userPromptSubmitted: { event: "UserPromptSubmit", casing: "camel", failure: false },
@@ -1195,7 +1195,7 @@ function encode5(ev, d, _extra) {
 }
 
 // src/adapters/vscode.ts
-var TOOL_NAME_PREFIX6 = "mcp_token-vault_";
+var TOOL_NAME_PREFIX6 = "mcp_token-saver_";
 var VSCODE_EVENTS = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PreCompact"];
 var MCP_PREFIX2 = "mcp_";
 var MCP_SEP2 = "_";
@@ -1318,8 +1318,8 @@ function encode6(ev, d, _extra) {
 }
 
 // src/adapters/kiro.ts
-var TOOL_NAME_PREFIX7 = "mcp_token_vault_";
-var LEGACY_TOOL_NAME_PREFIX = "mcp_token-vault_";
+var TOOL_NAME_PREFIX7 = "mcp_token_saver_";
+var LEGACY_TOOL_NAME_PREFIX = "mcp_token-saver_";
 var KIRO_EVENTS = {
   SessionStart: "SessionStart",
   agentSpawn: "SessionStart",
@@ -1390,8 +1390,8 @@ function encode7(ev, d, _extra) {
 }
 
 // src/adapters/zcode.ts
-var TOOL_NAME_PREFIX8 = "mcp__token-vault__";
-var PLUGIN_TOOL_NAME_PREFIX = "mcp__plugin_token-vault_token-vault__";
+var TOOL_NAME_PREFIX8 = "mcp__token-saver__";
+var PLUGIN_TOOL_NAME_PREFIX = "mcp__plugin_token-saver_token-saver__";
 var ZCODE_SOURCES = { startup: "startup", resume: "resume", clear: "clear", compact: "compact" };
 var TWINS = { hook_event_name: "hookEventName", session_id: "sessionId" };
 var FAILURE_EVENT3 = "PostToolUseFailure";
@@ -1637,7 +1637,7 @@ var ADAPTERS = Object.freeze([
     compactSummary: "none",
     hookTimeoutMs: HOOK_TIMEOUT_MS,
     denyChannel: "deny-reason",
-    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-vault.json" },
+    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-saver.json" },
     skillChannel: { kind: "home-dir", path: ".copilot/skills" },
     // ADR-0020
     decode: decode5,
@@ -1657,7 +1657,7 @@ var ADAPTERS = Object.freeze([
     compactSummary: "none",
     hookTimeoutMs: HOOK_TIMEOUT_MS,
     denyChannel: "deny-reason",
-    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-vault-vscode.json" },
+    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-saver-vscode.json" },
     skillChannel: { kind: "home-dir", path: ".agents/skills" },
     // ADR-0020, D-HQ-COPILOT-NAMES-3: Copilot CLI owns ~/.copilot/skills
     decode: decode6,
@@ -1676,7 +1676,7 @@ var ADAPTERS = Object.freeze([
     compactSummary: "none",
     hookTimeoutMs: HOOK_TIMEOUT_MS,
     denyChannel: "hint-only",
-    hookChannel: { kind: "home-file", path: ".kiro/hooks/token-vault.json" },
+    hookChannel: { kind: "home-file", path: ".kiro/hooks/token-saver.json" },
     skillChannel: { kind: "home-dir", path: ".kiro/skills" },
     // ADR-0020
     decode: decode7,
@@ -1832,7 +1832,7 @@ var UsageError = class extends Error {
 function badAgent(name) {
   const h2 = unsupportedHostByName(name);
   if (h2 !== void 0) return new UsageError(UNSUPPORTED_SETUP_LINE(h2.name));
-  return new UsageError(`unknown agent "${name}".${suggest(name, AGENT_IDS2)} ${SUPPORTED_AGENTS_LINE} Run token-vault setup --list.`);
+  return new UsageError(`unknown agent "${name}".${suggest(name, AGENT_IDS2)} ${SUPPORTED_AGENTS_LINE} Run token-saver setup --list.`);
 }
 function distance(a2, b3) {
   const row = Array.from({ length: b3.length + 1 }, (_2, i2) => i2);
@@ -1866,7 +1866,7 @@ function parseFlags(cmd, argv) {
     const name = eq > 0 ? raw.slice(0, eq) : raw;
     if (!FLAGS[cmd].includes(name)) {
       const kind = name.startsWith("-") ? "option" : "argument";
-      throw new UsageError(`unknown ${kind} "${name}" for token-vault ${cmd}.${name.startsWith("-") ? suggest(name, FLAGS[cmd]) : ""}`);
+      throw new UsageError(`unknown ${kind} "${name}" for token-saver ${cmd}.${name.startsWith("-") ? suggest(name, FLAGS[cmd]) : ""}`);
     }
     let value;
     if (VALUE_FLAGS.has(name)) {
@@ -1944,27 +1944,27 @@ var EXIT_CODES = `Exit codes:
   2    usage error (unknown command, option or agent; an answer is needed but there is no TTY)
   130  stopped with Ctrl-C (the agent in progress is rolled back)
 `;
-var HELP_MAIN = `Usage: token-vault <command> [options]
+var HELP_MAIN = `Usage: token-saver <command> [options]
 
 Commands:
   setup                       Find your agents, show the plan, apply it, verify each agent
   doctor                      Check every agent; changes nothing
-  upgrade                     Install the newest token-vault from npm, then repair each agent
+  upgrade                     Install the newest token-saver from npm, then repair each agent
   server [--agent <id>]       Run the MCP server on stdio (alias: mcp)
   hook --agent <id>           Run one hook call: JSON on stdin, answer on stdout
-  hook <platform> <event>     Old form of hook; still works, run token-vault setup to update it
+  hook <platform> <event>     Old form of hook; still works, run token-saver setup to update it
 
 Options:
-  -h, --help                  Show this help (token-vault <command> --help for a command)
+  -h, --help                  Show this help (token-saver <command> --help for a command)
   -v, --version               Show the version
 
 ${EXIT_CODES}
 Examples:
-  token-vault setup
-  token-vault doctor --agents codex
-  token-vault server --agent codex
+  token-saver setup
+  token-saver doctor --agents codex
+  token-saver server --agent codex
 `;
-var COMMON_HELP = `  --agents <ids>     Only these agents, comma-separated (ids: token-vault setup --list)
+var COMMON_HELP = `  --agents <ids>     Only these agents, comma-separated (ids: token-saver setup --list)
   -y, --yes          Do not ask; apply
   --no-input         Never prompt; exit 2 if an answer is needed
   --json             Write only JSON to stdout
@@ -1975,7 +1975,7 @@ var COMMON_HELP = `  --agents <ids>     Only these agents, comma-separated (ids:
   -h, --help         Show this help
 `;
 var HELP = {
-  setup: `Usage: token-vault setup [options]
+  setup: `Usage: token-saver setup [options]
 
 Find your agents, show the plan, apply it, then verify each agent (MCP handshake, one hook call).
 A failed agent is rolled back byte for byte. Instruction files (CLAUDE.md, AGENTS.md, ...) are never touched.
@@ -1989,27 +1989,27 @@ Options:
 ${COMMON_HELP}
 ${EXIT_CODES}
 Examples:
-  token-vault setup
-  token-vault setup --yes --agents codex,claude-code
-  token-vault setup --dry-run --json
-  token-vault setup --print codex
+  token-saver setup
+  token-saver setup --yes --agents codex,claude-code
+  token-saver setup --dry-run --json
+  token-saver setup --print codex
 `,
-  doctor: `Usage: token-vault doctor [options]
+  doctor: `Usage: token-saver doctor [options]
 
-Check each agent: config entry, old token-vault entries, MCP handshake, one hook call. Changes nothing.
-On a TTY, a failed agent gets one question: fix now (runs token-vault setup for that agent).
+Check each agent: config entry, old token-saver entries, MCP handshake, one hook call. Changes nothing.
+On a TTY, a failed agent gets one question: fix now (runs token-saver setup for that agent).
 
 Options:
 ${COMMON_HELP}
 ${EXIT_CODES}
 Examples:
-  token-vault doctor
-  token-vault doctor --agents codex --json
-  token-vault doctor --no-input
+  token-saver doctor
+  token-saver doctor --agents codex --json
+  token-saver doctor --no-input
 `,
-  upgrade: `Usage: token-vault upgrade [options]
+  upgrade: `Usage: token-saver upgrade [options]
 
-Run npm i -g token-vault@<tag>, then the new version runs token-vault setup --repair.
+Run npm i -g token-saver@<tag>, then the new version runs token-saver setup --repair.
 
 Options:
   --tag <tag>        npm dist-tag or version to install (default: the dist-tag of this version)
@@ -2017,9 +2017,9 @@ Options:
 ${COMMON_HELP}
 ${EXIT_CODES}
 Examples:
-  token-vault upgrade
-  token-vault upgrade --tag next --yes
-  token-vault upgrade --dry-run
+  token-saver upgrade
+  token-saver upgrade --tag next --yes
+  token-saver upgrade --dry-run
 `
 };
 
@@ -4965,7 +4965,7 @@ import { basename, dirname as dirname2, join as join2, posix, resolve, win32 } f
 
 // src/core/contracts/errors.ts
 var ERROR_TEXT = Object.freeze({
-  NODE_TOO_OLD: "TokenVault needs Node 24.15.0 or newer; you have <v>. Fix: nvm install 24, or install it from https://nodejs.org.",
+  NODE_TOO_OLD: "Token Saver needs Node 24.15.0 or newer; you have <v>. Fix: nvm install 24, or install it from https://nodejs.org.",
   // #1328 D-NODE-OLD-1
   NO_SQLITE: "node:sqlite failed to load. Fix: run ctx_doctor.",
   DB_GONE: "context.db is gone and its WAL file is still in place. Fix: run ctx_doctor once; it keeps the WAL file in a dated folder and starts a new index.",
@@ -4985,7 +4985,7 @@ var ERROR_TEXT = Object.freeze({
   SPAWN_FAILED: "Failed to start the process: <detail>. Fix: check the command and PATH.",
   DB_CORRUPT: "context.db failed integrity_check. Fix: run ctx_doctor.",
   SCHEMA_STALE: "context.db schema is version <found>, expected <want>. Fix: run ctx_doctor.",
-  NO_GIT_DIR: "No git repository at <path>. Fix: run token-vault inside a git repository.",
+  NO_GIT_DIR: "No git repository at <path>. Fix: run token-saver inside a git repository.",
   NO_HOME: "Env var <name> is not set. Fix: set <name> to your home directory.",
   PLUGIN_ROOT_MISSING: "Plugin root for <agent> not found at <path>. Fix: run ctx_upgrade.",
   // impl/07 §1 Errors
@@ -8297,7 +8297,7 @@ function piSettingsGate(env, home, pkgDir, cwd) {
   const effective = projectOwn.length ? projectOwn : user ? ownEntries(user, pkgDir) : [];
   for (const e of effective) {
     if (e.patterns !== void 0 && !loads(e.patterns, pkgDir)) {
-      return `${e.source.file}: the packages[] entry for token-vault has extensions ${JSON.stringify(e.patterns)}, which leaves out ${OWN_FILE}, so pi loads no hook; remove the "extensions" filter from that entry`;
+      return `${e.source.file}: the packages[] entry for token-saver has extensions ${JSON.stringify(e.patterns)}, which leaves out ${OWN_FILE}, so pi loads no hook; remove the "extensions" filter from that entry`;
     }
   }
   return void 0;
@@ -8669,7 +8669,7 @@ var NATIVE_PLUGIN = {
   codex: { bin: "codex", args: ["plugin", "list", "--json", "--marketplace", PLUGIN_MARKETPLACE_NAME], plugin: PLUGIN_ID, hooksVia: ".codex-plugin", skillsVia: path6.join("codex", SKILLS_DIR_NAME), format: "codex-json", hookTrust: true },
   qwen: extensionPlugin("qwen", "qwen"),
   gemini: extensionPlugin("gemini", "gemini"),
-  // D-R44-ZCODE-NATIVE-1 (host audit zcode-1/2): `zcode plugins install token-vault@token-vault` lists as JSON; ZCode loads
+  // D-R44-ZCODE-NATIVE-1 (host audit zcode-1/2): `zcode plugins install token-saver@token-saver` lists as JSON; ZCode loads
   // <plugin>/.zcode-plugin/plugin.json (MCP server, hooks run with --agent zcode) and the package skills/.
   zcode: {
     bin: "zcode",
@@ -8711,7 +8711,7 @@ function golden(row, home) {
   const shell = row.nativeTools.shell?.[0];
   return {
     hook_event_name: row.eventMap.PreToolUse ?? "PreToolUse",
-    session_id: "token-vault-setup-verify",
+    session_id: "token-saver-setup-verify",
     cwd: home,
     tool_name: shell ?? "ctx_execute",
     tool_input: { command: "true" }
@@ -8795,7 +8795,7 @@ function hookFilesFor(ctx, id) {
     case "codex":
       return [{ file: agentPath(ctx, id, [CODEX_DIR, "hooks.json"]), mode: "rewrite" }];
     case "copilot-cli":
-      return [{ file: agentPath(ctx, id, [COPILOT_DIR, "hooks", "token-vault.json"]), mode: "rewrite" }];
+      return [{ file: agentPath(ctx, id, [COPILOT_DIR, "hooks", "token-saver.json"]), mode: "rewrite" }];
     case "claude-code":
       return [{ file: path6.join(claudeDirOf(ctx.env, home), "settings.json"), mode: "drop" }];
     case "gemini":
@@ -8936,7 +8936,7 @@ function geminiSettingsGate(env, home, cwd) {
   const srcs = sources(env, home, cwd);
   for (const s of srcs) {
     if (hostConfigValueAt(s.doc, ["admin", "extensions", "enabled"]) === false) {
-      return `${s.file}: admin.extensions.enabled is false, so gemini loads no extension and runs no token-vault hook; an administrator must change it`;
+      return `${s.file}: admin.extensions.enabled is false, so gemini loads no extension and runs no token-saver hook; an administrator must change it`;
     }
   }
   let winner;
@@ -8947,7 +8947,7 @@ function geminiSettingsGate(env, home, cwd) {
   for (const s of srcs) {
     const off = hostConfigValueAt(s.doc, ["hooksConfig", "disabled"]);
     const own2 = Array.isArray(off) ? off.find(ownHookEntry) : void 0;
-    if (own2 !== void 0) return `${s.file}: hooksConfig.disabled lists the token-vault hook (${own2}), so gemini skips it; remove that entry`;
+    if (own2 !== void 0) return `${s.file}: hooksConfig.disabled lists the token-saver hook (${own2}), so gemini skips it; remove that entry`;
   }
   return void 0;
 }
@@ -9054,7 +9054,7 @@ function zcodeConfigGate(home) {
   }
   const bad = zcodeSchemaBad(doc);
   if (!bad) return void 0;
-  return `${file}: ${bad.key} ${bad.why}, so zcode drops the whole config.json and runs no token-vault hook; fix or remove that key`;
+  return `${file}: ${bad.key} ${bad.why}, so zcode drops the whole config.json and runs no token-saver hook; fix or remove that key`;
 }
 
 // src/setup/vscode-gate.ts
@@ -9102,7 +9102,7 @@ function vscodeSettingsGate(env, home, cwd, managedFile = managedSettingsPath(en
   if (locations) {
     const v = hostConfigValueAt(locations.doc, [LOCATIONS_KEY]);
     if (v[OWN_LOCATION] !== true) {
-      return `${locations.file}: ${LOCATIONS_KEY} leaves out "${OWN_LOCATION}", so VS Code does not read the token-vault hook file; add "${OWN_LOCATION}": true`;
+      return `${locations.file}: ${LOCATIONS_KEY} leaves out "${OWN_LOCATION}", so VS Code does not read the token-saver hook file; add "${OWN_LOCATION}": true`;
     }
   }
   return void 0;
@@ -9242,7 +9242,7 @@ function codexHomeFromReply(out2) {
 function askCodexHome(env) {
   const bin = whichBin("codex", env);
   if (!bin) return void 0;
-  const input = JSON.stringify({ id: 1, method: "initialize", params: { clientInfo: { name: "token-vault-setup", version: "2.0.0" } } }) + "\n";
+  const input = JSON.stringify({ id: 1, method: "initialize", params: { clientInfo: { name: "token-saver-setup", version: "2.0.0" } } }) + "\n";
   for (let i2 = 0; i2 < ASK_TRIES; i2++) {
     const r2 = spawnShim(bin, ["app-server"], env, { input, encoding: "utf8", timeout: ASK_TIMEOUT_MS });
     const home = typeof r2.stdout === "string" ? codexHomeFromReply(r2.stdout) : void 0;
@@ -9378,7 +9378,7 @@ function askPluginHooks(env, pluginId, cwd) {
         } else if (m3.id === 2) finish2(pluginHooksFromReply(m3, pluginId));
       }
     });
-    send({ id: 1, method: "initialize", params: { clientInfo: { name: "token-vault-setup", version: "2.0.0" } } });
+    send({ id: 1, method: "initialize", params: { clientInfo: { name: "token-saver-setup", version: "2.0.0" } } });
   });
 }
 function stopTree(pid, kill) {
@@ -9410,7 +9410,7 @@ function pluginTrustEntries(hooks, doc) {
   });
 }
 var CODEX_PLUGIN_ID = `${SERVER_KEY}@${SERVER_KEY}`;
-var CODEX_UNTRUSTED_FIX = "run: token-vault setup";
+var CODEX_UNTRUSTED_FIX = "run: token-saver setup";
 var CODEX_MODIFIED_STEP = 'Codex asks to approve plugin hooks again after each plugin update: type /hooks in Codex or restart Codex and pick "Trust all and continue", or ';
 function untrustedPluginHooksDetail(hooks) {
   const bad = hooks.filter((h2) => !h2.trusted);
@@ -9419,7 +9419,7 @@ function untrustedPluginHooksDetail(hooks) {
   for (const h2 of bad) counts.set(h2.status, (counts.get(h2.status) ?? 0) + 1);
   const words2 = [...counts].sort((a2, b3) => b3[1] - a2[1] || (a2[0] < b3[0] ? -1 : 1));
   const state = words2.length === 1 ? words2[0][0] : `${words2.map(([w]) => w).join(" or ")} (${words2.map(([w, n3]) => `${n3} ${w}`).join(", ")})`;
-  return `codex lists ${bad.length} of ${hooks.length} token-vault plugin hooks ${state}, so they do not run; ${counts.has("modified") ? CODEX_MODIFIED_STEP : ""}${CODEX_UNTRUSTED_FIX}`;
+  return `codex lists ${bad.length} of ${hooks.length} token-saver plugin hooks ${state}, so they do not run; ${counts.has("modified") ? CODEX_MODIFIED_STEP : ""}${CODEX_UNTRUSTED_FIX}`;
 }
 
 // src/setup/print.ts
@@ -9452,13 +9452,13 @@ function printPlan(row, env) {
   if (sk.kind === "dir") {
     for (const f2 of sk.files) steps.push({ kind: "skill", file: f2.file, block: renderSkill(readFileSync13(f2.src, "utf8"), sk.prefixes) });
   }
-  return { agent: row.id, steps, verify: `token-vault doctor --agents ${row.id}` };
+  return { agent: row.id, steps, verify: `token-saver doctor --agents ${row.id}` };
 }
 function extraText(p3) {
   let out2 = "";
   for (const s of p3.steps) {
     if (s.kind === "hook") out2 += `
-Hooks: add the hook block from \`token-vault setup --print ${p3.agent} --json\` to ${s.file}
+Hooks: add the hook block from \`token-saver setup --print ${p3.agent} --json\` to ${s.file}
 (keep your own entries).
 `;
     if (s.kind === "skill") out2 += `
@@ -9475,13 +9475,13 @@ Then restart the agent and check it: ${p3.verify}
   const cfg = p3.steps.find((s) => s.kind === "config");
   if (cfg && cfg.kind === "config") {
     return `Manual setup for ${p3.agent}. Put this in ${cfg.file}
-(If the folder or file is missing, create it. If the file exists, add the token-vault entry
+(If the folder or file is missing, create it. If the file exists, add the token-saver entry
 and keep the rest. These paths are for this machine.)
 
 ${cfg.block}${tail}`;
   }
   const runs = p3.steps.filter((s) => s.kind === "run");
-  if (!runs.length) return `${p3.agent} has no manual step. Run: token-vault setup --agents ${p3.agent}
+  if (!runs.length) return `${p3.agent} has no manual step. Run: token-saver setup --agents ${p3.agent}
 `;
   const ask = runs.find((s) => s.input)?.input?.trim();
   const extra = ask ? `${runs[0].argv[0]} asks to confirm: answer ${ask}.
@@ -9516,7 +9516,7 @@ function qwenLinkGone(env, home, name, pkgDir) {
   }
   const source = typeof doc === "object" && doc !== null && doc.type === "link" ? doc.source : void 0;
   if (typeof source !== "string" || existsSync18(path12.join(source, MANIFEST))) return void 0;
-  const fix = `mkdir -p ${shellWord(source)} && cp ${shellWord(path12.join(pkgDir, MANIFEST))} ${shellWord(path12.join(source, MANIFEST))} && qwen extensions uninstall ${name} && token-vault setup`;
+  const fix = `mkdir -p ${shellWord(source)} && cp ${shellWord(path12.join(pkgDir, MANIFEST))} ${shellWord(path12.join(source, MANIFEST))} && qwen extensions uninstall ${name} && token-saver setup`;
   return { file, source, fix };
 }
 function qwenHooksOff(env, home, cwd = process.cwd(), platform = process.platform) {
@@ -9638,7 +9638,7 @@ import path14 from "node:path";
 // src/setup/hook-sample.ts
 var SAMPLE_FILE = "big.log";
 var SAMPLE_COMMAND = "cat " + SAMPLE_FILE;
-var SAMPLE_SESSION = "token-vault-doctor-hook-runs";
+var SAMPLE_SESSION = "token-saver-doctor-hook-runs";
 var SAMPLE_BYTES = OUTPUT_CAP * 4;
 var REDIRECT = "ctx_execute";
 var SEARCH_LINE = "ctx_search(";
@@ -9650,7 +9650,7 @@ function sampleText() {
   const lines = [];
   let bytes = 0;
   for (let i2 = 0; bytes < SAMPLE_BYTES; i2++) {
-    const l = "token-vault doctor sample line " + i2;
+    const l = "token-saver doctor sample line " + i2;
     lines.push(l);
     bytes += l.length + 1;
   }
@@ -9710,7 +9710,7 @@ var INSTALL_TIMEOUT_MS = 12e4;
 var MANIFEST2 = SETUP_MANIFEST_FILE;
 var MANIFEST_DONE = "manifest.removed.json";
 var FILES = "files";
-var V1_HOOK_MARK = "token-vault hook";
+var V1_HOOK_MARK = "token-saver hook";
 var which = whichBin;
 var REAL_HOST = Object.freeze({
   claude: { pkg: "@anthropic-ai/claude-code", extra: [["claude.exe"], ["node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe"]] }
@@ -9917,8 +9917,8 @@ function isStaleOwnPlugin(e, entry2) {
   if (existsSync19(e)) return false;
   const seg = e.split("\\").join("/").split("/");
   const n3 = seg.length;
-  if (n3 >= 3 && seg[n3 - 1] === "plugin.js" && seg[n3 - 2] === "opencode" && seg[n3 - 3] === "token-vault") return true;
-  return n3 >= 2 && seg[n3 - 1] === "token-vault" && seg[n3 - 2] === "node_modules";
+  if (n3 >= 3 && seg[n3 - 1] === "plugin.js" && seg[n3 - 2] === "opencode" && seg[n3 - 3] === "token-saver") return true;
+  return n3 >= 2 && seg[n3 - 1] === "token-saver" && seg[n3 - 2] === "node_modules";
 }
 function wantedPluginList(list2, entry2, nativeElsewhere, bareV1) {
   const native = nativeElsewhere || list2.some((e) => isNativeSpec(e, bareV1));
@@ -9963,11 +9963,11 @@ function pluginListIssue(h2) {
   const cur = isObj5(doc) ? doc[h2.key[0]] : void 0;
   const list2 = Array.isArray(cur) ? cur : [];
   const listed = list2.includes(h2.entry);
-  if (listed && nativePluginsKey(doc, h2.file, opencodeBareLoadsV1(h2.cache))) return `${h2.file}: token-vault loads twice (native entry and ${h2.entry}), every hook fires twice; run: token-vault setup`;
+  if (listed && nativePluginsKey(doc, h2.file, opencodeBareLoadsV1(h2.cache))) return `${h2.file}: token-saver loads twice (native entry and ${h2.entry}), every hook fires twice; run: token-saver setup`;
   const proj = listed ? projectPluginFile(h2) : void 0;
-  if (proj !== void 0) return `${proj}: token-vault loads twice in this project (this file and ${h2.entry} in ${h2.file}), every hook fires twice; remove ${proj}, the ${h2.file} entry loads the hooks in every project`;
+  if (proj !== void 0) return `${proj}: token-saver loads twice in this project (this file and ${h2.entry} in ${h2.file}), every hook fires twice; remove ${proj}, the ${h2.file} entry loads the hooks in every project`;
   const stale = list2.find((e) => isStaleOwnPlugin(e, h2.entry));
-  if (stale !== void 0) return `${h2.file}: plugin file missing, so OpenCode never loads the hooks (${String(stale)}); run: token-vault setup`;
+  if (stale !== void 0) return `${h2.file}: plugin file missing, so OpenCode never loads the hooks (${String(stale)}); run: token-saver setup`;
   return void 0;
 }
 function kiroDisabledIssue(h2) {
@@ -9981,7 +9981,7 @@ function kiroDisabledIssue(h2) {
   }
   const hooks = isObj5(doc) && Array.isArray(doc.hooks) ? doc.hooks : [];
   const off = hooks.filter((e) => isObj5(e) && e.enabled === false && isObj5(e.action) && isOwnHookCommand(e.action.command, "kiro")).map((e) => String(e.name));
-  return off.length ? `${h2.file}: kiro skips the disabled token-vault hook${off.length > 1 ? "s" : ""} (${off.join(", ")}); set "enabled" to true or run: token-vault setup` : void 0;
+  return off.length ? `${h2.file}: kiro skips the disabled token-saver hook${off.length > 1 ? "s" : ""} (${off.join(", ")}); set "enabled" to true or run: token-saver setup` : void 0;
 }
 function planHookInstall(row, edits, env) {
   const h2 = row.hookInstall;
@@ -10190,11 +10190,11 @@ function listState(row, ctx) {
     const late = `${what} did not answer in ${VERIFY_TIMEOUT_MS / 1e3} s (${r2.signal ?? "timeout"})`;
     if (row.id === "pi") {
       const file = piInstalledIn(env, ctx.home, ctx.pkgDir, process.cwd());
-      return { check: file ? { name: "list", ok: true, warn: true, detail: `${late}; token-vault checked the packages[] entry in ${file} on disk` } : { name: "list", ok: false, detail: `${late}, and ${piUserSettings(env, ctx.home)} does not list token-vault; run it in a terminal` }, status: void 0 };
+      return { check: file ? { name: "list", ok: true, warn: true, detail: `${late}; token-saver checked the packages[] entry in ${file} on disk` } : { name: "list", ok: false, detail: `${late}, and ${piUserSettings(env, ctx.home)} does not list token-saver; run it in a terminal` }, status: void 0 };
     }
     const rec = row.id === "qwen" ? extensionRecord(row.id, env, ctx.home) : void 0;
     if (rec) {
-      return linksHere(rec, ctx.pkgDir) ? { check: { name: "list", ok: true, warn: true, detail: `${late}; token-vault checked the link in ${rec.file} on disk` }, status: void 0, noList: true } : { check: { name: "list", ok: false, detail: `${late}, and ${rec.file} does not link ${ctx.pkgDir}; run it in a terminal` }, status: void 0 };
+      return linksHere(rec, ctx.pkgDir) ? { check: { name: "list", ok: true, warn: true, detail: `${late}; token-saver checked the link in ${rec.file} on disk` }, status: void 0, noList: true } : { check: { name: "list", ok: false, detail: `${late}, and ${rec.file} does not link ${ctx.pkgDir}; run it in a terminal` }, status: void 0 };
     }
     return { check: { name: "list", ok: false, detail: `${late}; run it in a terminal` }, status: void 0 };
   }
@@ -10204,10 +10204,10 @@ function listState(row, ctx) {
   if (l.reader === "codex-mcp-get") return { check: codexGetCheck(what, r2), status: void 0 };
   if (row.id === "gemini" && (r2.status !== 0 || !extensionListAnswered(out2) && !out2.includes(SERVER_KEY))) {
     const host = `${r2.stderr}${r2.stdout}`.split("\n").map((l2) => l2.trim()).filter(Boolean).slice(0, 3).join(" ").slice(0, 300);
-    return { check: { name: "list", ok: true, warn: true, detail: `${what} gave no extension list (exit ${r2.status}): ${host || "no output"}; token-vault checked the linked extension on disk` }, status: void 0, noList: true };
+    return { check: { name: "list", ok: true, warn: true, detail: `${what} gave no extension list (exit ${r2.status}): ${host || "no output"}; token-saver checked the linked extension on disk` }, status: void 0, noList: true };
   }
-  const ok = r2.status === 0 && out2.includes("token-vault");
-  const check = { name: "list", ok, detail: ok ? void 0 : `${what} does not list token-vault` };
+  const ok = r2.status === 0 && out2.includes("token-saver");
+  const check = { name: "list", ok, detail: ok ? void 0 : `${what} does not list token-saver` };
   return { check, status: r2.status === 0 ? statusOf(row, `${r2.stdout}`) : void 0 };
 }
 var DISABLE_ALL_HOOKS = "disableAllHooks";
@@ -10272,14 +10272,14 @@ function staleCopy(row, pkgDir) {
   return behind === void 0 ? { old: differ[0], pkg, ahead: true } : { old: behind, pkg, ahead: false };
 }
 function aheadWarn(c3, r2) {
-  return { name: "copy", ok: true, warn: true, detail: `${c3.host} runs token-vault ${r2.old}, the installed package is ${r2.pkg}; update the package: npm install -g token-vault@${channelOf(r2.old)}` };
+  return { name: "copy", ok: true, warn: true, detail: `${c3.host} runs token-saver ${r2.old}, the installed package is ${r2.pkg}; update the package: npm install -g token-saver@${channelOf(r2.old)}` };
 }
 function copyCheck(row, pkgDir) {
   const r2 = staleCopy(row, pkgDir);
   if (r2 === void 0 || "name" in r2) return r2;
   const c3 = row.copy;
   if (r2.ahead) return aheadWarn(c3, r2);
-  return { name: "copy", ok: false, detail: `${c3.host} runs token-vault ${r2.old}, the installed package is ${r2.pkg}; run ${copyFix(c3)}` };
+  return { name: "copy", ok: false, detail: `${c3.host} runs token-saver ${r2.old}, the installed package is ${r2.pkg}; run ${copyFix(c3)}` };
 }
 function copyWarn(row, pkgDir, refreshNotes) {
   const r2 = staleCopy(row, pkgDir);
@@ -10287,7 +10287,7 @@ function copyWarn(row, pkgDir, refreshNotes) {
   const c3 = row.copy;
   if (r2.ahead) return aheadWarn(c3, r2);
   const why = refreshNotes.length ? ` (${refreshNotes.join("; ")})` : "";
-  return { name: "copy", ok: true, warn: true, detail: `${c3.host} still runs token-vault ${r2.old}, the installed package is ${r2.pkg}${why}; run ${copyFix(c3)}` };
+  return { name: "copy", ok: true, warn: true, detail: `${c3.host} still runs token-saver ${r2.old}, the installed package is ${r2.pkg}${why}; run ${copyFix(c3)}` };
 }
 function degradedDetail(node, env) {
   const r2 = spawnSync4(node, ["-p", "process.version"], { env, encoding: "utf8", timeout: VERIFY_TIMEOUT_MS, windowsHide: true });
@@ -10342,7 +10342,7 @@ function mcpCheck(cmd, env) {
     child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
       protocolVersion: "2025-06-18",
       capabilities: {},
-      clientInfo: { name: "token-vault-setup", version: "2.0.0" }
+      clientInfo: { name: "token-saver-setup", version: "2.0.0" }
     } }) + "\n");
   });
 }
@@ -10421,7 +10421,7 @@ function hookRegisteredCheck(row, env, list2) {
     const l = row.listCommand;
     if (!l) return { name: "hook-registered", ok: false, detail: `no list command for ${row.id}` };
     if (!list2) return { name: "hook-registered", ok: false, detail: `${l.bin} is not on PATH, so the hooks cannot be checked` };
-    return { name: "hook-registered", ok: list2.ok, detail: list2.ok ? void 0 : `${list2.detail ?? `${l.bin} ${l.args.join(" ")} does not list token-vault`} (hooks ship in ${h2.via})` };
+    return { name: "hook-registered", ok: list2.ok, detail: list2.ok ? void 0 : `${list2.detail ?? `${l.bin} ${l.args.join(" ")} does not list token-saver`} (hooks ship in ${h2.via})` };
   }
   const edits = [];
   try {
@@ -10432,10 +10432,10 @@ function hookRegisteredCheck(row, env, list2) {
   const kept = !edits.length && h2.kind === "plugin-list" ? pluginListIssue(h2) : void 0;
   if (!edits.length) return kept === void 0 ? { name: "hook-registered", ok: true } : { name: "hook-registered", ok: false, detail: kept };
   const trust = h2.kind === "file" ? h2.trust : void 0;
-  if (trust && edits.every((e) => e.file === trust && e.changes.every((c3) => isTrust(row, c3)))) return { name: "hook-registered", ok: false, detail: `${h2.file}: the token-vault hooks are not trusted in ${trust}; re-run setup` };
+  if (trust && edits.every((e) => e.file === trust && e.changes.every((c3) => isTrust(row, c3)))) return { name: "hook-registered", ok: false, detail: `${h2.file}: the token-saver hooks are not trusted in ${trust}; re-run setup` };
   const issue = h2.kind === "plugin-list" ? pluginListIssue(h2) : h2.kind === "file" && row.id === "kiro" ? kiroDisabledIssue(h2) : void 0;
   const oc2 = issue === void 0 && row.id === "opencode" && h2.kind === "plugin-list" && hostBin("opencode", env).file !== void 0 && opencodeMajor("opencode", env) >= 2;
-  return { name: "hook-registered", ok: false, detail: issue ?? `${h2.file} lacks the token-vault hook entry${oc2 ? "; run: opencode plugin add token-vault" : ""}` };
+  return { name: "hook-registered", ok: false, detail: issue ?? `${h2.file} lacks the token-saver hook entry${oc2 ? "; run: opencode plugin add token-saver" : ""}` };
 }
 function hookRunsCheck(row, env) {
   const root = mkdtempSync(path14.join(tmpdir2(), "cm-doctor-runs-"));
@@ -10560,7 +10560,7 @@ function unlistedExtension(n3, env, home, out2, status) {
   if (!existsSync19(path14.join(dir, "gemini-extension.json"))) return void 0;
   const cmd = [n3.bin, ...n3.args].join(" ");
   const first = out2.split("\n").map((l) => l.trim()).find((l) => l.length)?.slice(0, 300) ?? `exit ${status}`;
-  return { dir, note: `token-vault is installed in ${dir}, and ${cmd} answered "${first}" in place of the extension list; run ${cmd} in a terminal and fix that answer (gemini auth)` };
+  return { dir, note: `token-saver is installed in ${dir}, and ${cmd} answered "${first}" in place of the extension list; run ${cmd} in a terminal and fix that answer (gemini auth)` };
 }
 var EXT_ENABLEMENT_FILE = "extension-enablement.json";
 function slashDir(p3) {
@@ -10639,7 +10639,7 @@ function nativeState(row, env, home, pkgDir) {
     const unlisted = unlistedExtension(n3, env, home, out2, r2.status);
     if (!unlisted) return st;
     const en = geminiEnablement(n3, env, home, process.cwd());
-    if (en.bad) return { ...none, stopped: `${en.file} is not valid JSON, so gemini cannot read which projects enable token-vault; fix that file. ${unlisted.note}` };
+    if (en.bad) return { ...none, stopped: `${en.file} is not valid JSON, so gemini cannot read which projects enable token-saver; fix that file. ${unlisted.note}` };
     return { state: en.on ? "enabled" : "disabled", workspaceOff: false, disk: { ...unlisted, enablement: en.file } };
   }
   if (r2.status !== 0) return none;
@@ -10674,7 +10674,7 @@ async function nativeResult(row, ctx, apply2) {
       changes: [],
       checks: [],
       bin,
-      reason: `token-vault is installed in ${disk.dir} but disabled for ${process.cwd()} in ${disk.enablement}, run ${n3.bin} ${n3.enable.join(" ")}`
+      reason: `token-saver is installed in ${disk.dir} but disabled for ${process.cwd()} in ${disk.enablement}, run ${n3.bin} ${n3.enable.join(" ")}`
     };
     return {
       id: row.id,
@@ -10683,7 +10683,7 @@ async function nativeResult(row, ctx, apply2) {
       changes: [],
       checks: [],
       bin,
-      reason: `token-vault is installed but disabled in ${n3.bin}, run ${n3.bin} ${n3.enable.join(" ")}`
+      reason: `token-saver is installed but disabled in ${n3.bin}, run ${n3.bin} ${n3.enable.join(" ")}`
     };
   }
   const res = { id: row.id, status: "PASS", v1: [], changes: [], checks: [], bin };
@@ -10772,7 +10772,7 @@ async function codexCacheResult(row, ctx, apply2) {
   res.changes = edits.flatMap((e) => e.changes);
   const plugin = `the codex plugin in ${codexPluginHomeOf(ctx.pkgDir)} runs the MCP server and the hooks`;
   if (!apply2 && found.length) {
-    res.checks = found.map((f2) => ({ name: "pinned-entry", ok: false, detail: `${f2}; ${plugin}, this entry runs a second copy and its path goes away on a plugin update; run: token-vault setup` }));
+    res.checks = found.map((f2) => ({ name: "pinned-entry", ok: false, detail: `${f2}; ${plugin}, this entry runs a second copy and its path goes away on a plugin update; run: token-saver setup` }));
     return { ...res, status: "FAIL", reason: res.checks.map((c3) => `${c3.name}: ${c3.detail}`).join("; ") };
   }
   if (apply2 && !apply2.dryRun) {
@@ -10810,11 +10810,11 @@ function trustPluginHooks(row, ctx, apply2, hooks) {
 }
 function geminiGate(n3, ctx, workspaceOff) {
   if (n3.bin === "qwen") {
-    if (workspaceOff && n3.enable) return `qwen runs no hook: token-vault is disabled for this workspace; run ${n3.bin} ${n3.enable.join(" ")}`;
+    if (workspaceOff && n3.enable) return `qwen runs no hook: token-saver is disabled for this workspace; run ${n3.bin} ${n3.enable.join(" ")}`;
     return qwenHooksOff(ctx.env, ctx.home, process.cwd());
   }
   if (n3.bin !== "gemini") return void 0;
-  if (workspaceOff && n3.enable) return `gemini lists token-vault disabled for this workspace, so it runs no hook; run ${n3.bin} ${n3.enable.join(" ")} --scope workspace`;
+  if (workspaceOff && n3.enable) return `gemini lists token-saver disabled for this workspace, so it runs no hook; run ${n3.bin} ${n3.enable.join(" ")} --scope workspace`;
   return geminiSettingsGate(ctx.env, ctx.home, process.cwd());
 }
 function withHookGate(checks, detail) {
@@ -10835,7 +10835,7 @@ async function copilotEnabledCheck(row, ctx) {
   if (h2.kind !== "file" || !settings2) return { name, ok: true };
   const hooks = await listCopilotHooks(ctx.env, h2.file, ctx.home);
   if (hooks === void 0) return { name, ok: true, warn: true, detail: "copilot did not report hook state (copilot --server --stdio hooks.discover)" };
-  if (!hooks.length) return { name, ok: false, detail: `copilot lists no token-vault hook from ${h2.file}; ${UNTRUSTED_FIX}` };
+  if (!hooks.length) return { name, ok: false, detail: `copilot lists no token-saver hook from ${h2.file}; ${UNTRUSTED_FIX}` };
   const bad = hooks.filter((x2) => !x2.enabled);
   if (!bad.length) return { name, ok: true };
   let doc;
@@ -10846,8 +10846,8 @@ async function copilotEnabledCheck(row, ctx) {
     doc = {};
   }
   if (isObjSetup(doc) && doc.disableAllHooks === true) return { name, ok: false, detail: `${settings2} sets disableAllHooks, so copilot runs no hook; set it to false` };
-  if (bad.every((x2) => x2.disableKey !== void 0)) return { name, ok: false, detail: `${bad.length} of ${hooks.length} token-vault hooks disabled in ${settings2} disabledHooks, so they do not run; ${UNTRUSTED_FIX}` };
-  return { name, ok: false, detail: `copilot lists ${bad.length} of ${hooks.length} token-vault hooks disabled by a policy, so they do not run` };
+  if (bad.every((x2) => x2.disableKey !== void 0)) return { name, ok: false, detail: `${bad.length} of ${hooks.length} token-saver hooks disabled in ${settings2} disabledHooks, so they do not run; ${UNTRUSTED_FIX}` };
+  return { name, ok: false, detail: `copilot lists ${bad.length} of ${hooks.length} token-saver hooks disabled by a policy, so they do not run` };
 }
 async function enableCopilotHooks(row, ctx, run) {
   const h2 = row.hookInstall;
@@ -11127,7 +11127,7 @@ async function runSetup(opts) {
   const ids = opts.agents ?? detectAgents(reg, ctx);
   const root = dataRootOf(ctx.env, ctx.home);
   if (!opts.dryRun) {
-    const held = takeLock(root, runId, "token-vault setup again");
+    const held = takeLock(root, runId, "token-saver setup again");
     if (held) return { exitCode: 1, agents: [], error: held };
   }
   const run = new Run(root, runId);
@@ -11236,8 +11236,8 @@ async function setupRow(row, ctx, run, dryRun, list2 = () => listState(row, ctx)
   }
   return res;
 }
-var V1_FORM_REASON = "old token-vault entry, run: token-vault setup";
-var NOT_SET_UP_REASON = "not set up, run token-vault setup";
+var V1_FORM_REASON = "old token-saver entry, run: token-saver setup";
+var NOT_SET_UP_REASON = "not set up, run token-saver setup";
 async function runDoctor(opts) {
   const ctx = { home: opts.home, pkgDir: opts.pkgDir, env: opts.env, cwd: opts.cwd };
   const reg = buildRegistry(ctx);
@@ -11325,7 +11325,7 @@ function missingPinnedChecks(row) {
     };
     if (isObj5(doc)) walk(doc.hooks);
   }
-  return [...new Set(paths)].filter((f2) => path14.isAbsolute(f2) && !existsSync19(f2)).map((f2) => ({ name: "missing-file", ok: false, detail: `${f2} does not exist (a Codex plugin update replaces its version dir); run: token-vault setup` }));
+  return [...new Set(paths)].filter((f2) => path14.isAbsolute(f2) && !existsSync19(f2)).map((f2) => ({ name: "missing-file", ok: false, detail: `${f2} does not exist (a Codex plugin update replaces its version dir); run: token-saver setup` }));
 }
 function hookPathOf(cmd) {
   const at = cmd.lastIndexOf(HOOK_BUNDLE);
@@ -11338,8 +11338,8 @@ function notSetUpReason(row, res, env) {
   const missing = row.id === "opencode" && h2.kind === "plugin-list" && res.changes.some((c3) => c3.path === h2.key[0]);
   const oc2 = missing && hostBin("opencode", env).file !== void 0 && opencodeMajor("opencode", env) >= 2;
   const dead = missing ? opencodeDirPlugins(opencodePluginDirs(path14.dirname(h2.file), h2.worktree)).find((p3) => !p3.loads) : void 0;
-  const hint = dead ? `; ${dead.file} loads token-vault once ${OPENCODE_PACKAGE_DIR_HINT} is next to it or above it` : "";
-  if (oc2) return `${NOT_SET_UP_REASON}, or run: opencode plugin add token-vault${hint}`;
+  const hint = dead ? `; ${dead.file} loads token-saver once ${OPENCODE_PACKAGE_DIR_HINT} is next to it or above it` : "";
+  if (oc2) return `${NOT_SET_UP_REASON}, or run: opencode plugin add token-saver${hint}`;
   if (hint) return NOT_SET_UP_REASON + hint;
   if (row.id === "gemini" && hostBin("gemini", env).file !== void 0) return `${NOT_SET_UP_REASON}, or run: ${NATIVE_INSTALL.gemini[0]}`;
   return NOT_SET_UP_REASON;
@@ -11372,7 +11372,7 @@ function runRemove(opts) {
   const root = dataRootOf(env, opts.home);
   const base = path14.join(root, BACKUP_DIR);
   if (!existsSync19(base)) return { exitCode: 0, restored: 0 };
-  const held = takeLock(root, "remove", "token-vault setup --remove --yes again");
+  const held = takeLock(root, "remove", "token-saver setup --remove --yes again");
   if (held) return { exitCode: 1, restored: 0, error: held };
   let restored = 0;
   try {
@@ -11394,7 +11394,7 @@ var EXIT_OK = 0;
 var EXIT_FAIL = 1;
 var EXIT_USAGE = 2;
 var EXIT_SIGINT = 130;
-var ISSUE_REPO = "Osaka-Research/token-vault";
+var ISSUE_REPO = "Osaka-Research/token-saver";
 var REPORT_DIR = "reports";
 var URL_BODY_MAX = 6e3;
 var NO_TTY = "an answer is needed and there is no TTY (or --no-input is set). Run again with --yes to apply, or with --dry-run to only see the plan.";
@@ -11409,7 +11409,7 @@ function progress2(ui, s) {
   if (ui.clack) ui.clack.log.step(s);
   else err(s);
 }
-var fixFor = (id) => `token-vault setup --agents ${id}`;
+var fixFor = (id) => `token-saver setup --agents ${id}`;
 function passDetail(a2) {
   if (a2.status !== "PASS" || !a2.checks.length) return "";
   const warns = a2.checks.filter((c3) => c3.warn).map((c3) => `; WARN ${c3.name}: ${c3.detail}`).join("");
@@ -11436,7 +11436,7 @@ function planText(res) {
     }
     for (const v of a2.v1) lines.push(`  old  ${v.file}${v.path ? `  ${v.path}` : ""}: ${v.reason}`);
   }
-  return lines.length ? lines.join("\n") : "No agents found. Run token-vault setup --list.";
+  return lines.length ? lines.join("\n") : "No agents found. Run token-saver setup --list.";
 }
 function spinner2(ui) {
   const live = !ui.f.quiet && !ui.f.json && !!process.stderr.isTTY;
@@ -11478,7 +11478,7 @@ function buildIssueReport(command, res, ui) {
   const failed = res.agents.filter((a2) => a2.status === "FAIL").map((a2) => a2.id);
   const title = `${command} FAIL: ${failed.join(", ") || "run"} (${fp})`;
   const lines = [
-    `# token-vault ${command} report`,
+    `# token-saver ${command} report`,
     "",
     "<!-- For AI agents filing this issue: keep this report whole, add the exact command you ran and what you expected. -->",
     "",
@@ -11486,7 +11486,7 @@ function buildIssueReport(command, res, ui) {
     `version: ${ui.env.version}`,
     `node: ${process.version}`,
     `platform: ${process.platform}-${process.arch}`,
-    `command: token-vault ${ui.env.argv.join(" ")}`,
+    `command: token-saver ${ui.env.argv.join(" ")}`,
     `tty: ${process.stdin.isTTY ? "yes" : "no"}`,
     ...res.error ? [`error: ${res.error}`] : [],
     "",
@@ -11591,7 +11591,7 @@ async function finish(ui, command, res, writeReport) {
   if (ui.f.verbose && !ui.f.json) for (const l of verboseLines(res.agents)) err(l);
   const lockHeld = res.error?.startsWith(LOCK_HELD) === true;
   if (lockHeld) err(`${command}: ${res.error}`);
-  else if (res.error) err(`FAIL ${command}: ${res.error}. Fix: token-vault ${command}${command === "setup" ? " --repair" : ""}`);
+  else if (res.error) err(`FAIL ${command}: ${res.error}. Fix: token-saver ${command}${command === "setup" ? " --repair" : ""}`);
   for (const l of failLines(res.agents)) err(l);
   if (res.exitCode !== EXIT_OK && !lockHeld) await report(ui, command, res, writeReport);
   return res.exitCode;
@@ -11617,7 +11617,7 @@ function list(ui) {
 async function remove(ui) {
   if (!ui.f.dryRun && !ui.f.yes) {
     if (!ui.clack) {
-      err(`token-vault: ${NO_TTY}`);
+      err(`token-saver: ${NO_TTY}`);
       return EXIT_USAGE;
     }
     const ok = await ui.clack.confirm({ message: "Undo every setup run and put each touched file back?", initialValue: false });
@@ -11637,7 +11637,7 @@ async function remove(ui) {
   const r2 = runRemove({ home: ui.ctx.home, env: ui.ctx.env });
   if (ui.f.json) out(JSON.stringify(r2));
   else out(`Restored ${r2.restored} file(s).`);
-  if (r2.error) err(r2.error.startsWith(LOCK_HELD) ? `remove: ${r2.error}` : `FAIL remove: ${r2.error}. Fix: token-vault setup --remove --yes`);
+  if (r2.error) err(r2.error.startsWith(LOCK_HELD) ? `remove: ${r2.error}` : `FAIL remove: ${r2.error}. Fix: token-saver setup --remove --yes`);
   return r2.exitCode;
 }
 function printManual(ui, id) {
@@ -11653,7 +11653,7 @@ async function setup(ui) {
   if (f2.list) return list(ui);
   if (f2.remove) return remove(ui);
   if (nodeTooOld(process.version)) {
-    err(`token-vault: ${formatError("NODE_TOO_OLD", { v: process.version })}`);
+    err(`token-saver: ${formatError("NODE_TOO_OLD", { v: process.version })}`);
     return EXIT_FAIL;
   }
   if (f2.dryRun) {
@@ -11668,12 +11668,12 @@ async function setup(ui) {
     const plan = await apply(ui, f2.agents, true);
     if (f2.json) out(JSON.stringify({ command: "setup", dryRun: true, ...plan }));
     else out(planText(plan));
-    err(`token-vault: ${NO_TTY}`);
+    err(`token-saver: ${NO_TTY}`);
     return EXIT_USAGE;
   }
   let ids = f2.agents;
   if (p3) {
-    p3.intro(`token-vault ${ui.env.version} setup`);
+    p3.intro(`token-saver ${ui.env.version} setup`);
     if (!ids) {
       const detected = detectAgents(buildRegistry(ui.ctx), ui.ctx);
       const sel = await p3.multiselect({
@@ -11704,7 +11704,7 @@ async function setup(ui) {
   }
   const res = await apply(ui, ids, false);
   const code = await finish(ui, "setup", res, true);
-  p3?.outro(code === EXIT_OK ? "Done. Restart your agents to load token-vault." : "Some agents failed; each one was rolled back.");
+  p3?.outro(code === EXIT_OK ? "Done. Restart your agents to load token-saver." : "Some agents failed; each one was rolled back.");
   return code;
 }
 async function doctor(ui) {
@@ -11723,7 +11723,7 @@ async function doctor(ui) {
   const other = res.agents.length === 0 ? unsupportedHostOf({ env: process.env }) : void 0;
   if (other !== void 0 && !ui.f.json) out(UNSUPPORTED_HOST_LINE(other.name));
   if (!res.agents.length && !res.error && !ui.f.json) {
-    out("No agents found. Run token-vault setup --list.");
+    out("No agents found. Run token-saver setup --list.");
     return EXIT_OK;
   }
   const code = await finish({ ...ui, clack: void 0 }, "doctor", other === void 0 ? res : { ...res, unsupportedHost: other.id }, false);
@@ -11748,22 +11748,22 @@ function channelOf2(version) {
 async function upgrade(ui) {
   const { f: f2 } = ui;
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  const spec = `token-vault@${f2.tag ?? channelOf2(ui.env.version)}`;
+  const spec = `token-saver@${f2.tag ?? channelOf2(ui.env.version)}`;
   const install = `npm i -g ${spec}`;
   const agentArgs = f2.agents ? ["--agents", f2.agents.join(",")] : [];
   const repairArgs = ["setup", "--repair", "--yes", ...agentArgs, ...f2.json ? ["--json"] : [], ...f2.quiet ? ["--quiet"] : []];
   if (f2.dryRun) {
     out(install);
-    out(`token-vault ${repairArgs.join(" ")}`);
+    out(`token-saver ${repairArgs.join(" ")}`);
     return EXIT_OK;
   }
   if (!f2.yes) {
     const p3 = ui.clack;
     if (!p3) {
-      err(`token-vault: ${NO_TTY}`);
+      err(`token-saver: ${NO_TTY}`);
       return EXIT_USAGE;
     }
-    const ok = await p3.confirm({ message: `Run ${install}, then token-vault setup --repair?` });
+    const ok = await p3.confirm({ message: `Run ${install}, then token-saver setup --repair?` });
     if (p3.isCancel(ok)) return EXIT_SIGINT;
     if (!ok) return EXIT_OK;
   }
@@ -11776,12 +11776,12 @@ async function upgrade(ui) {
     return EXIT_FAIL;
   }
   const root = `${spawnSync5(npm, ["root", "-g"], { env: ui.ctx.env, encoding: "utf8", shell, windowsHide: true }).stdout ?? ""}`.trim();
-  const cli = path15.join(root, "token-vault", "cli.mjs");
+  const cli = path15.join(root, "token-saver", "cli.mjs");
   if (!root || !existsSync20(cli)) {
     err(`FAIL upgrade: ${cli} not found after ${install}. Fix: ${install}`);
     return EXIT_FAIL;
   }
-  progress2(ui, `running token-vault ${repairArgs.join(" ")}`);
+  progress2(ui, `running token-saver ${repairArgs.join(" ")}`);
   const c3 = spawnSync5(process.execPath, [cli, ...repairArgs], { env: ui.ctx.env, stdio: "inherit", windowsHide: true });
   return c3.status ?? (c3.signal === "SIGINT" ? EXIT_SIGINT : EXIT_FAIL);
 }
@@ -11791,8 +11791,8 @@ async function runCommand(cmd, args, env) {
     f2 = parseFlags(cmd, args);
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
-    err(`token-vault: ${e.message}
-Run token-vault ${cmd} --help.`);
+    err(`token-saver: ${e.message}
+Run token-saver ${cmd} --help.`);
     return EXIT_USAGE;
   }
   if (f2.help) {
@@ -11809,7 +11809,7 @@ Run token-vault ${cmd} --help.`);
     if (cmd === "doctor") return await doctor(ui);
     return await upgrade(ui);
   } catch (e) {
-    err(`FAIL ${cmd}: ${e.message}. Fix: token-vault ${cmd} --debug, then report it (gh issue create --repo ${ISSUE_REPO})`);
+    err(`FAIL ${cmd}: ${e.message}. Fix: token-saver ${cmd} --debug, then report it (gh issue create --repo ${ISSUE_REPO})`);
     if (f2.debug) err(e.stack ?? "");
     return EXIT_FAIL;
   }
@@ -11850,7 +11850,7 @@ function route(argv, version, stdinTTY = true) {
   if (cmd === "help" && rest[0] !== void 0) {
     if (COMMANDS.includes(rest[0])) return { kind: "cmd", cmd: rest[0], args: ["--help"] };
     if (!ALL_COMMANDS.includes(rest[0])) {
-      return { kind: "exit", code: EXIT_USAGE2, stderr: `${SERVER_KEY}: no help for ${JSON.stringify(rest[0])}.${suggest(rest[0], ALL_COMMANDS)} Run token-vault --help.
+      return { kind: "exit", code: EXIT_USAGE2, stderr: `${SERVER_KEY}: no help for ${JSON.stringify(rest[0])}.${suggest(rest[0], ALL_COMMANDS)} Run token-saver --help.
 ` };
     }
   }
@@ -11863,13 +11863,13 @@ function route(argv, version, stdinTTY = true) {
     const [platform = ""] = rest;
     const agent = Object.hasOwn(V1_PLATFORM_AGENT, platform) ? V1_PLATFORM_AGENT[platform] : void 0;
     if (agent === void 0) {
-      return { kind: "exit", code: EXIT_OK2, stderr: `${SERVER_KEY}: unknown hook platform ${JSON.stringify(platform)}. Fix: run token-vault setup.
+      return { kind: "exit", code: EXIT_OK2, stderr: `${SERVER_KEY}: unknown hook platform ${JSON.stringify(platform)}. Fix: run token-saver setup.
 ` };
     }
     return { kind: "run", file: HOOK_FILE, args: [AGENT_ARG, agent] };
   }
   if (COMMANDS.includes(cmd)) return { kind: "cmd", cmd, args: rest };
-  return { kind: "exit", code: EXIT_USAGE2, stderr: `${SERVER_KEY}: unknown command ${JSON.stringify(cmd)}.${suggest(cmd, ALL_COMMANDS)} Run token-vault --help.
+  return { kind: "exit", code: EXIT_USAGE2, stderr: `${SERVER_KEY}: unknown command ${JSON.stringify(cmd)}.${suggest(cmd, ALL_COMMANDS)} Run token-saver --help.
 ` };
 }
 function main() {

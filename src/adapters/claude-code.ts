@@ -3,7 +3,7 @@
 import type { AgentId } from "../core/contracts/agents.ts";
 import type { CanonicalEventName, CanonicalHookEvent, Decision, HookOutput, ToolCall, ToolResultInfo } from "../core/contracts/types.ts";
 
-export const TOOL_NAME_PREFIX = "mcp__plugin_token-vault_token-vault__"; // impl/10 §1.3, TECH-SPEC §3.8 (plugin install)
+export const TOOL_NAME_PREFIX = "mcp__plugin_token-saver_token-saver__"; // impl/10 §1.3, TECH-SPEC §3.8 (plugin install)
 
 // D-CC-PWSH-1 (#1212): Claude Code 2.1.274 binary: `var Gt="PowerShell"`, input schema {command: "The PowerShell command
 // to execute", timeout?, description?, run_in_background?, dangerouslyDisableSandbox?}, output {stdout, stderr, interrupted, ...}

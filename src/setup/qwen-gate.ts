@@ -35,7 +35,7 @@ export function qwenLinkGone(env: Record<string, string | undefined>, home: stri
   try { doc = JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; }
   const source = typeof doc === "object" && doc !== null && (doc as { type?: unknown }).type === "link" ? (doc as { source?: unknown }).source : undefined;
   if (typeof source !== "string" || existsSync(path.join(source, MANIFEST))) return undefined;
-  const fix = `mkdir -p ${shellWord(source)} && cp ${shellWord(path.join(pkgDir, MANIFEST))} ${shellWord(path.join(source, MANIFEST))} && qwen extensions uninstall ${name} && token-vault setup`;
+  const fix = `mkdir -p ${shellWord(source)} && cp ${shellWord(path.join(pkgDir, MANIFEST))} ${shellWord(path.join(source, MANIFEST))} && qwen extensions uninstall ${name} && token-saver setup`;
   return { file, source, fix };
 }
 

@@ -1,13 +1,13 @@
 // impl/10 §8 + shared decode/encode pseudocode; impl/09 §5.2 item 6 + A28; DECISIONS-r3 Q24.
-// Kiro CLI V3 hooks are plain text only (https://github.com/Osaka-Research/token-vault/blob/274600e2ffab843e89c1dfa09b0d649e650c962f/tickets/spike-hooks-verified.md §2): exit 0 stdout goes to context,
+// Kiro CLI V3 hooks are plain text only (https://github.com/Osaka-Research/token-saver/blob/274600e2ffab843e89c1dfa09b0d649e650c962f/tickets/spike-hooks-verified.md §2): exit 0 stdout goes to context,
 // any non-zero exit blocks. denyChannel "hint-only" (impl/10 A3): no structured hint, deny or replace field.
 import type { CanonicalEventName, CanonicalHookEvent, Decision, HookOutput, ToolResultInfo } from "../core/contracts/types.ts";
 
 // D-R33-KIRO-NAMES-1: Kiro CLI 3.0 lists an MCP tool as "mcp_" + lowercase("<server>_<tool>") with every space and "-" turned
-// into "_" (V3 engine bundle, function uel), so token-vault's tools are mcp_token_vault_ctx_*. The 2.x spelling
-// mcp_token-vault_ stays a decode alias for hook payloads from older builds.
-export const TOOL_NAME_PREFIX = "mcp_token_vault_";
-const LEGACY_TOOL_NAME_PREFIX = "mcp_token-vault_";
+// into "_" (V3 engine bundle, function uel), so token-saver's tools are mcp_token_saver_ctx_*. The 2.x spelling
+// mcp_token-saver_ stays a decode alias for hook payloads from older builds.
+export const TOOL_NAME_PREFIX = "mcp_token_saver_";
+const LEGACY_TOOL_NAME_PREFIX = "mcp_token-saver_";
 
 // Native event name -> canonical; legacy names are aliases (impl/10 §8 event-name row, §1.4).
 // UserPromptSubmit is the trigger the build writes (D-FU-RM-KIRO-1) and the hook_event_name in the Kiro docs'

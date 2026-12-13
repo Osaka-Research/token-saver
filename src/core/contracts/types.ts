@@ -22,7 +22,7 @@ export interface CanonicalHookEvent {
 }
 
 export interface ToolCall {
-  name: string;            // host name as received, e.g. mcp__token-vault__ctx_execute
+  name: string;            // host name as received, e.g. mcp__token-saver__ctx_execute
   canonicalName: string;   // "Bash" | "Read" | "Grep" | "WebFetch" | "ctx_execute" | ... | "mcp:<server>:<tool>"
   input: Record<string, unknown>;
   callId?: string;
@@ -64,7 +64,7 @@ export type StateRow = Pick<JournalRow, "seq" | "session_id" | "kind" | "tool" |
 
 export interface ProjectContext {
   projectKey: string;      // sha256(git common dir realpath) hex, first 16 chars
-  projectDir: string;      // ~/.token-vault/projects/<projectKey>
+  projectDir: string;      // ~/.token-saver/projects/<projectKey>
   dbPath: string;          // <projectDir>/context.db
   worktree: string;        // realpath of this worktree root
   containmentRoot: string; // git common dir parent; all worktrees inside (#954, #1294)
@@ -92,7 +92,7 @@ export interface AdapterRow {
   id: AgentId;
   installMode: "marketplace" | "config-mcp" | "extension" | "plugin" | "mcp-entry" | "hooks+mcp" | "in-process";
   projectSource: ProjectSourceKind;
-  toolNamePrefix: string;  // e.g. claude-code/vscode/kiro "mcp__token-vault__", codex "mcp__token_vault__" (underscore — DECISIONS-r9 R1), gemini "mcp_token-vault_", opencode "token-vault_"
+  toolNamePrefix: string;  // e.g. claude-code/vscode/kiro "mcp__token-saver__", codex "mcp__token_saver__" (underscore — DECISIONS-r9 R1), gemini "mcp_token-saver_", opencode "token-saver_"
   nativeTools: { shell: string[]; read?: string[]; grep?: string[]; webfetch?: string[]; edit?: string[] }; // DECISIONS-r9 R4; feeds the PreToolUse/PostToolUse matcher and in-body filters
   execReadOnlyHint: boolean; // DECISIONS-r9 R5; true only for codex, sets annotations.readOnlyHint on ctx_execute
   eventMap: Partial<Record<CanonicalEventName | AuxEventName, string>>; // canonical → native name

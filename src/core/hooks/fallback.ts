@@ -46,7 +46,7 @@ function homeOf(env: NodeJS.ProcessEnv): string {
   return env.HOME ?? env.USERPROFILE ?? "";
 }
 
-/** <data root>/hook-errors.log ($TOKEN_VAULT_DATA_DIR or <home>/.token-vault, #1318), or "" when neither is known. */
+/** <data root>/hook-errors.log ($TOKEN_SAVER_DATA_DIR or <home>/.token-saver, #1318), or "" when neither is known. */
 export function hookLogPath(env: NodeJS.ProcessEnv): string {
   const dir = env[DATA_DIR_ENV];
   if (dir !== undefined && dir !== "") return join(dataRootOf(env, ""), HOOK_ERROR_LOG_FILE);

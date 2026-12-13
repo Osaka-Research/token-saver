@@ -1,10 +1,10 @@
 // impl/10 §4 + shared decode/encode pseudocode. Gemini CLI (gemini-cli@51617c1, spike-hooks-verified.md Gemini row).
 // Native events: SessionStart (decoded, but no hook entry since D-FU-GCH-1) / BeforeAgent / BeforeTool / AfterTool, plus PreCompress -> aux PreCompact (impl/10 §1.4).
-// Own prefix mcp_token-vault_ (single underscore, TECH-SPEC §3.8). No subagent field, no BeforeTool hint field,
+// Own prefix mcp_token-saver_ (single underscore, TECH-SPEC §3.8). No subagent field, no BeforeTool hint field,
 // replace is AfterTool decision deny + reason (D-HA-GEMINI-REPLACE-1). Deny is the JSON `decision` field on exit 0 (DEVIATIONS D-M3-A1-1).
 import type { CanonicalHookEvent, Decision, HookOutput, ToolResultInfo } from "../core/contracts/types.ts";
 
-export const TOOL_NAME_PREFIX = "mcp_token-vault_"; // impl/10 §1.3, TECH-SPEC §3.8 Gemini row
+export const TOOL_NAME_PREFIX = "mcp_token-saver_"; // impl/10 §1.3, TECH-SPEC §3.8 Gemini row
 
 type Event = CanonicalHookEvent["event"];
 type Source = NonNullable<CanonicalHookEvent["source"]>;
@@ -29,7 +29,7 @@ const DENY_EVENTS: readonly Event[] = ["UserPromptSubmit", "PreToolUse"];
 const EMPTY: HookOutput = { stdout: "", exitCode: 0 };
 
 // D-R38-GEMINI-REPLACE-OK-1: first line of an AfterTool replace reason; the host shows it after "Tool result blocked: ".
-export const GEMINI_REPLACE_LEAD = "the tool ran and succeeded; token-vault indexed its full output, and this is the part that answers the call:\n";
+export const GEMINI_REPLACE_LEAD = "the tool ran and succeeded; token-saver indexed its full output, and this is the part that answers the call:\n";
 
 function own(p: Record<string, unknown>, key: string): unknown {
   return Object.hasOwn(p, key) ? p[key] : undefined;

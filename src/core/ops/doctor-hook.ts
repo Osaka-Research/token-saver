@@ -47,12 +47,12 @@ const D5_MIN_PAIRS = 3;
 const D5_MAX_PAIRS = 9;
 
 // The terminal doctor prints the same fix (hook-registered): setup trusts our own plugin hooks.
-const D5_CODEX_TRUST_FIX = "token-vault setup --agents codex";
+const D5_CODEX_TRUST_FIX = "token-saver setup --agents codex";
 // D-CODEX-HOME-RUN-1: the native plugin route, when Codex cannot vouch for our hooks in the plugin's home.
-const D5_CODEX_ABSENT_DETAIL = (home: string): string => `codex is not on PATH, so the trust of the token-vault plugin hooks in ${home} is not known`;
-const D5_CODEX_SILENT_DETAIL = (home: string): string => `codex app-server gave no hooks/list answer for ${home} in time, so the token-vault plugin hooks are not known to run`;
-const D5_CODEX_OTHER_HOME_DETAIL = (asked: string, home: string): string => `codex answers for ${asked}, but the token-vault plugin runs from ${home}`;
-const D5_CODEX_NONE_DETAIL = (home: string): string => `codex lists no token-vault plugin hooks in ${home}, so they do not run`;
+const D5_CODEX_ABSENT_DETAIL = (home: string): string => `codex is not on PATH, so the trust of the token-saver plugin hooks in ${home} is not known`;
+const D5_CODEX_SILENT_DETAIL = (home: string): string => `codex app-server gave no hooks/list answer for ${home} in time, so the token-saver plugin hooks are not known to run`;
+const D5_CODEX_OTHER_HOME_DETAIL = (asked: string, home: string): string => `codex answers for ${asked}, but the token-saver plugin runs from ${home}`;
+const D5_CODEX_NONE_DETAIL = (home: string): string => `codex lists no token-saver plugin hooks in ${home}, so they do not run`;
 
 const row = (status: DoctorRow["status"], detail: string, fixCommand?: string): DoctorRow =>
   fixCommand === undefined

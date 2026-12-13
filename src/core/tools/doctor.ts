@@ -38,7 +38,7 @@ export type { CtxDoctorInput } from "../contracts/types.ts";
 
 /** Process facts the checks read; the handler builds them from the live process (D-M5-D6-1). */
 export interface DoctorHost {
-  env: NodeJS.ProcessEnv;      // live env: HOME for host configs and ~/.token-vault, PATH for git and node
+  env: NodeJS.ProcessEnv;      // live env: HOME for host configs and ~/.token-saver, PATH for git and node
   bundleDir: string;           // directory of the running server bundle; hook.mjs and fixtures/ sit here
   piCwd: string | undefined;   // Pi's ctx.cwd captured at plugin load; undefined for every other agent
 }
@@ -201,7 +201,7 @@ function reportEnv(env: NodeJS.ProcessEnv): Record<string, string> {
 
 /**
  * D-DOCTOR-ISSUE-1: the reply. Line 1 is the environment line, then the table; when a row FAILs, the full issue
- * report goes to ~/.token-vault/reports/ and three lines under the table name it, the gh command and the form URL.
+ * report goes to ~/.token-saver/reports/ and three lines under the table name it, the gh command and the form URL.
  */
 export async function doctorReply(ctx: ToolContext, host: DoctorHost): Promise<ToolReply> {
   const adapter = getAdapter(ctx.agent ?? ctx.project.agent); // step 1; D-1410-DOCTOR-NO-PROJECT-1: the --agent id first, so a missing project is a row
@@ -209,10 +209,10 @@ export async function doctorReply(ctx: ToolContext, host: DoctorHost): Promise<T
   const rows = await runDoctorChecks(ctx, adapter, host); // step 2
   const failed = rows.some((r) => r.status === "FAIL");
   // ADR-0019 D7: name the CLI command; setup when a row failed (it repairs and verifies), else doctor.
-  // D-R38-PI-CMD-1 (#1312): Pi installs through `pi install` and has no global token-vault CLI; name Pi's own commands.
+  // D-R38-PI-CMD-1 (#1312): Pi installs through `pi install` and has no global token-saver CLI; name Pi's own commands.
   const command = adapter.id === "pi" ? (failed ? NATIVE_INSTALL.pi[0] : PI_LIST_COMMAND)
-    : adapter.id === "omp" ? ompCommand(rows, failed) // D-OMP-DOCTOR-1: OMP's own verbs, no token-vault CLI
-    : `token-vault ${failed ? "setup" : "doctor"} --agents ${adapter.id}`;
+    : adapter.id === "omp" ? ompCommand(rows, failed) // D-OMP-DOCTOR-1: OMP's own verbs, no token-saver CLI
+    : `token-saver ${failed ? "setup" : "doctor"} --agents ${adapter.id}`;
   const input = { agent: adapter.id, rows, env: reportEnv(host.env), command };
   const envLine = environmentLine(ctx, adapter, host.env, bundleVersion(host.bundleDir), await runtime);
   const table = buildReport(input); // step 3

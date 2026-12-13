@@ -19,7 +19,7 @@ export interface ReportInput {
   agent: AgentId; // <host> in the ADR-0010 FAIL string
   rows: DoctorRow[]; // D1..D10 order, D5b between D5 and D6; never re-sorted here
   env: Readonly<Record<string, string>>; // raw env; only typed facts about it reach the output
-  command?: string; // ADR-0019 D7: the exact token-vault CLI command to run in a terminal; built from typed ids only
+  command?: string; // ADR-0019 D7: the exact token-saver CLI command to run in a terminal; built from typed ids only
 }
 
 // ADR-0014 §3: a key passes only if every char is A-Z, 0-9 or "_" (char scanner, no regex).

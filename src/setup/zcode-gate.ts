@@ -112,5 +112,5 @@ export function zcodeConfigGate(home: string): string | undefined {
   catch { return undefined; } // an unreadable file is reported by the parse check
   const bad = zcodeSchemaBad(doc);
   if (!bad) return undefined;
-  return `${file}: ${bad.key} ${bad.why}, so zcode drops the whole config.json and runs no token-vault hook; fix or remove that key`;
+  return `${file}: ${bad.key} ${bad.why}, so zcode drops the whole config.json and runs no token-saver hook; fix or remove that key`;
 }

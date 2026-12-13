@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TokenVault — Local Context Window Engine | Osaka Research</title>
-  <meta name="description" content="TokenVault by Osaka Research keeps bulky tool output out of your coding agent's context window using local sandboxes and SQLite FTS5 indexing. Works across 11 coding agents with zero telemetry." />
+  <title>Token Saver — Local Context Window Engine | Osaka Research</title>
+  <meta name="description" content="Token Saver by Osaka Research keeps bulky tool output out of your coding agent's context window using local sandboxes and SQLite FTS5 indexing. Works across 11 coding agents with zero telemetry." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -766,7 +766,7 @@
     <div class="wrap nav-bar">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span>TokenVault</span>
+        <span>Token Saver</span>
         <span class="brand-org">Osaka Research</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
@@ -774,7 +774,7 @@
         <a href="#how-it-works">How it works</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#tools">Tools</a>
-        <a class="nav-cta" href="https://github.com/Osaka-Research/token-vault">GitHub</a>
+        <a class="nav-cta" href="https://github.com/Osaka-Research/token-saver">GitHub</a>
       </nav>
     </div>
   </header>
@@ -785,13 +785,13 @@
         <div class="hero-copy">
           <h1>Keep tool bloat out of your agent's context window.</h1>
           <p>
-            TokenVault is a local-first MCP server and hook engine from Osaka Research.
+            Token Saver is a local-first MCP server and hook engine from Osaka Research.
             It runs noisy commands in an isolated sandbox, indexes full outputs in SQLite FTS5,
             and returns only the snippets your coding agent actually asks for.
           </p>
           <div class="hero-actions">
             <a class="btn-primary" href="#install">Install for your agent</a>
-            <a class="btn-secondary" href="https://github.com/Osaka-Research/token-vault">Inspect source</a>
+            <a class="btn-secondary" href="https://github.com/Osaka-Research/token-saver">Inspect source</a>
           </div>
           <div class="hero-facts">
             <div>
@@ -809,11 +809,11 @@
           </div>
         </div>
 
-        <div class="sim-panel" aria-label="Interactive TokenVault compression simulator">
+        <div class="sim-panel" aria-label="Interactive Token Saver compression simulator">
           <div class="sim-header">
             <span class="sim-title">Context Window Simulator</span>
             <div class="mode-switch" role="group" aria-label="Context mode toggle">
-              <button class="mode-btn" id="btn-vault" type="button" aria-pressed="true">TokenVault FTS5</button>
+              <button class="mode-btn" id="btn-vault" type="button" aria-pressed="true">Token Saver FTS5</button>
               <button class="mode-btn raw-active" id="btn-raw" type="button" aria-pressed="false">Raw tool output</button>
             </div>
           </div>
@@ -821,19 +821,19 @@
           <div class="sim-scenarios" role="tablist" aria-label="Tool output workloads">
             <button class="scenario-btn" type="button" role="tab" aria-selected="true" data-scenario="playwright">
               <span class="scenario-name">Playwright DOM snapshot</span>
-              <span class="scenario-meta">142,840 B raw &middot; 1,180 B vaulted</span>
+              <span class="scenario-meta">142,840 B raw &middot; 1,180 B saved</span>
             </button>
             <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="ci">
               <span class="scenario-name">GitHub PR diff + CI log</span>
-              <span class="scenario-meta">88,420 B raw &middot; 940 B vaulted</span>
+              <span class="scenario-meta">88,420 B raw &middot; 940 B saved</span>
             </button>
             <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="tests">
               <span class="scenario-name">Test suite failure dump</span>
-              <span class="scenario-meta">64,190 B raw &middot; 820 B vaulted</span>
+              <span class="scenario-meta">64,190 B raw &middot; 820 B saved</span>
             </button>
             <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="session">
               <span class="scenario-name">Post-compaction resume</span>
-              <span class="scenario-meta">442,893 B raw &middot; 2,019 B vaulted</span>
+              <span class="scenario-meta">442,893 B raw &middot; 2,019 B saved</span>
             </button>
           </div>
 
@@ -846,7 +846,7 @@
               <div class="meter-fill" id="sim-fill"></div>
             </div>
             <div class="meter-caption">
-              <span id="sim-status">Indexed in ~/.token-vault/projects/.../context.db</span>
+              <span id="sim-status">Indexed in ~/.token-saver/projects/.../context.db</span>
               <span id="sim-pct">0.15% of 200K window</span>
             </div>
           </div>
@@ -886,7 +886,7 @@
     <section class="block" id="how-it-works">
       <div class="wrap">
         <div class="section-head">
-          <h2>How TokenVault works</h2>
+          <h2>How Token Saver works</h2>
           <p>
             Every heavy tool call passes through a four-stage local pipeline so your agent keeps
             full recall without burning its context budget.
@@ -912,9 +912,9 @@
           </div>
           <div class="step">
             <div class="step-num">03 / Index</div>
-            <h3>Vault in SQLite FTS5</h3>
+            <h3>Index in SQLite FTS5</h3>
             <p>
-              Full raw outputs are chunked and stored locally in <code>~/.token-vault</code>
+              Full raw outputs are chunked and stored locally in <code>~/.token-saver</code>
               with BM25 ranking, Porter stemming, and zero external databases.
             </p>
           </div>
@@ -992,7 +992,7 @@
           <h2>Nine MCP tools, zero bloat</h2>
           <p>
             Every tool description is statically length-capped at build time so registering
-            TokenVault costs minimal system prompt budget.
+            Token Saver costs minimal system prompt budget.
           </p>
         </div>
 
@@ -1027,7 +1027,7 @@
           </div>
           <div class="tool-cell">
             <div class="tool-name">ctx_upgrade</div>
-            <p class="tool-desc">Update TokenVault and refresh only its own entries in your agent config without touching your custom settings.</p>
+            <p class="tool-desc">Update Token Saver and refresh only its own entries in your agent config without touching your custom settings.</p>
           </div>
           <div class="tool-cell">
             <div class="tool-name">ctx_purge</div>
@@ -1042,7 +1042,7 @@
         <div class="section-head">
           <h2>Local-first by construction</h2>
           <p>
-            No accounts, no cloud proxy, no telemetry endpoints. TokenVault ships as a single
+            No accounts, no cloud proxy, no telemetry endpoints. Token Saver ships as a single
             self-contained Node 24 bundle with verified SHA-256 checksums.
           </p>
         </div>
@@ -1051,8 +1051,8 @@
           <div class="guarantee">
             <h3>All indexes stay on disk</h3>
             <p>
-              Project databases live under <code>~/.token-vault/projects/&lt;key&gt;/context.db</code>
-              (overridable via <code>TOKEN_VAULT_DATA_DIR</code>). Nothing is uploaded anywhere.
+              Project databases live under <code>~/.token-saver/projects/&lt;key&gt;/context.db</code>
+              (overridable via <code>TOKEN_SAVER_DATA_DIR</code>). Nothing is uploaded anywhere.
             </p>
           </div>
           <div class="guarantee">
@@ -1070,16 +1070,16 @@
   <footer>
     <div class="wrap footer-grid">
       <div class="footer-notice">
-        <strong>TokenVault</strong> by <a href="https://github.com/Osaka-Research">Osaka Research</a>.<br />
-        Derivative notice (ELv2): TokenVault is a modified derivative work based on
+        <strong>Token Saver</strong> by <a href="https://github.com/Osaka-Research">Osaka Research</a>.<br />
+        Derivative notice (ELv2): Token Saver is a modified derivative work based on
         <a href="https://github.com/mksglu/context-mode">mksglu/context-mode</a>
         (Copyright 2026 Mert Koseoglu), distributed under the
-        <a href="https://github.com/Osaka-Research/token-vault/blob/main/LICENSE">Elastic License 2.0 (ELv2)</a>.
+        <a href="https://github.com/Osaka-Research/token-saver/blob/main/LICENSE">Elastic License 2.0 (ELv2)</a>.
       </div>
       <div class="footer-links">
-        <a href="https://github.com/Osaka-Research/token-vault">Repository</a>
-        <a href="https://github.com/Osaka-Research/token-vault/blob/main/NOTICE.md">Notice</a>
-        <a href="https://github.com/Osaka-Research/token-vault/blob/main/LICENSE">License</a>
+        <a href="https://github.com/Osaka-Research/token-saver">Repository</a>
+        <a href="https://github.com/Osaka-Research/token-saver/blob/main/NOTICE.md">Notice</a>
+        <a href="https://github.com/Osaka-Research/token-saver/blob/main/LICENSE">License</a>
         <a href="https://github.com/Osaka-Research">Osaka Research</a>
       </div>
     </div>
@@ -1094,7 +1094,7 @@
           rawBytes: 142840,
           vaultBytes: 1180,
           vaultOutput:
-`[token-vault] Indexed 142,840 B as source "s9k2" (38 FTS5 chunks)
+`[token-saver] Indexed 142,840 B as source "s9k2" (38 FTS5 chunks)
 
 Matched snippet (BM25 score 14.8):
   button[data-testid="checkout-submit"] disabled=false
@@ -1116,7 +1116,7 @@ Cut, 142840 B. Call ctx_search({queries:["checkout error"], source:"s9k2"}) ([""
           rawBytes: 88420,
           vaultBytes: 940,
           vaultOutput:
-`[token-vault] Indexed 88,420 B as source "ci4m" (24 FTS5 chunks)
+`[token-saver] Indexed 88,420 B as source "ci4m" (24 FTS5 chunks)
 
 Matched snippet (BM25 score 16.2):
   FAIL src/auth/jwt.test.ts:44
@@ -1140,7 +1140,7 @@ added 914 packages in 28s
           rawBytes: 64190,
           vaultBytes: 820,
           vaultOutput:
-`[token-vault] Sandbox exit 1 · Indexed 64,190 B as source "t7q1"
+`[token-saver] Sandbox exit 1 · Indexed 64,190 B as source "t7q1"
 
 Summary printed by sandbox script:
   3 failed / 412 passed
@@ -1163,7 +1163,7 @@ Cut, 64190 B. Call ctx_search({queries:["SQLITE_BUSY"], source:"t7q1"}) ([""] in
           rawBytes: 442893,
           vaultBytes: 2019,
           vaultOutput:
-`<token_vault_state session="ses_8f2a" upto="turn_47">
+`<token_saver_state session="ses_8f2a" upto="turn_47">
   open_errors:
     - src/core/store/db.ts:142 WAL checkpoint lock during parallel hook
   decisions:
@@ -1172,7 +1172,7 @@ Cut, 64190 B. Call ctx_search({queries:["SQLITE_BUSY"], source:"t7q1"}) ([""] in
   edited_files:
     - src/core/store/db.ts, src/core/hooks/replace.ts, build/manifests.ts
   indexed_sources: 19 (query via ctx_search(scope:"session"))
-</token_vault_state>`,
+</token_saver_state>`,
           rawOutput:
 `[Compaction transcript: 442,893 B across 47 turns]
 Turn 1: User asked to investigate hook latency...
@@ -1216,7 +1216,7 @@ Turn 3: Ran benchmark suite (62 KB)...
 
         simStatus.textContent = isRaw
           ? "Sent directly into model context window"
-          : "Indexed locally in ~/.token-vault/projects/.../context.db";
+          : "Indexed locally in ~/.token-saver/projects/.../context.db";
         simPct.textContent = pctWindow.toFixed(2) + "% of 200K window";
         simCode.textContent = isRaw ? s.rawOutput : s.vaultOutput;
 
@@ -1239,77 +1239,77 @@ Turn 3: Ran benchmark suite (62 KB)...
         {
           id: "claude-code",
           label: "Claude Code",
-          cmd: "claude plugin marketplace add Osaka-Research/token-vault\nclaude plugin install token-vault@token-vault\n\n# verify inside Claude Code\n/ctx-doctor",
-          note: "Installs directly from the Osaka-Research/token-vault GitHub marketplace with prebuilt bundles, hooks, MCP server, and slash skills.",
-          caps: ["Hooks: packaged (PreToolUse, PostToolUse, SessionStart)", "MCP server: token-vault (9 tools)", "Skills: /ctx-doctor, /ctx-stats, /ctx-upgrade"]
+          cmd: "claude plugin marketplace add Osaka-Research/token-saver\nclaude plugin install token-saver@token-saver\n\n# verify inside Claude Code\n/ctx-doctor",
+          note: "Installs directly from the Osaka-Research/token-saver GitHub marketplace with prebuilt bundles, hooks, MCP server, and slash skills.",
+          caps: ["Hooks: packaged (PreToolUse, PostToolUse, SessionStart)", "MCP server: token-saver (9 tools)", "Skills: /ctx-doctor, /ctx-stats, /ctx-upgrade"]
         },
         {
           id: "codex",
           label: "Codex",
-          cmd: "codex plugin marketplace add Osaka-Research/token-vault\ncodex plugin add token-vault@token-vault\n\n# verify\ncodex mcp list",
-          note: "Installs the local Codex plugin from Osaka-Research/token-vault with hooks, MCP server, and Codex-rendered skills.",
-          caps: ["Hooks: .codex-plugin/hooks.json", "MCP server: token-vault (9 tools)", "Skills: pre-rendered for Codex"]
+          cmd: "codex plugin marketplace add Osaka-Research/token-saver\ncodex plugin add token-saver@token-saver\n\n# verify\ncodex mcp list",
+          note: "Installs the local Codex plugin from Osaka-Research/token-saver with hooks, MCP server, and Codex-rendered skills.",
+          caps: ["Hooks: .codex-plugin/hooks.json", "MCP server: token-saver (9 tools)", "Skills: pre-rendered for Codex"]
         },
         {
           id: "gemini",
           label: "Gemini CLI",
-          cmd: "gemini extensions install https://github.com/Osaka-Research/token-vault\n\n# verify\nGEMINI_CLI_TRUST_WORKSPACE=true gemini mcp list",
+          cmd: "gemini extensions install https://github.com/Osaka-Research/token-saver\n\n# verify\nGEMINI_CLI_TRUST_WORKSPACE=true gemini mcp list",
           note: "Installs as a native Gemini CLI extension directly from GitHub with BeforeTool/AfterTool/PreCompress hooks.",
-          caps: ["Hooks: hooks/hooks.json", "MCP server: token-vault (9 tools)", "Skills: packaged in extension"]
+          caps: ["Hooks: hooks/hooks.json", "MCP server: token-saver (9 tools)", "Skills: packaged in extension"]
         },
         {
           id: "qwen",
           label: "Qwen Code",
-          cmd: "qwen extensions install https://github.com/Osaka-Research/token-vault:token-vault\n\n# verify\nqwen mcp list",
+          cmd: "qwen extensions install https://github.com/Osaka-Research/token-saver:token-saver\n\n# verify\nqwen mcp list",
           note: "Installs as a Qwen Code extension from GitHub with hooks/qwen.json and MCP tools.",
-          caps: ["Hooks: hooks/qwen.json", "MCP server: token-vault (9 tools)", "Skills: packaged in extension"]
+          caps: ["Hooks: hooks/qwen.json", "MCP server: token-saver (9 tools)", "Skills: packaged in extension"]
         },
         {
           id: "zcode",
           label: "ZCode",
-          cmd: "zcode plugins marketplace add Osaka-Research/token-vault\nzcode plugins install token-vault@token-vault",
+          cmd: "zcode plugins marketplace add Osaka-Research/token-saver\nzcode plugins install token-saver@token-saver",
           note: "Installs from the GitHub marketplace using .zcode-plugin/plugin.json and ZCode-prefixed tool matchers.",
-          caps: ["Hooks: .zcode-plugin/hooks.json", "MCP server: token-vault (9 tools)", "Skills: packaged"]
+          caps: ["Hooks: .zcode-plugin/hooks.json", "MCP server: token-saver (9 tools)", "Skills: packaged"]
         },
         {
           id: "copilot-cli",
           label: "Copilot CLI",
-          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents copilot-cli",
+          cmd: "git clone https://github.com/Osaka-Research/token-saver.git\ncd token-saver && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents copilot-cli",
           note: "Builds the self-contained bundle locally and registers hooks and MCP config for GitHub Copilot CLI.",
-          caps: ["Hooks: ~/.copilot/hooks/token-vault.json", "MCP server: token-vault", "Skills: ~/.copilot/skills"]
+          caps: ["Hooks: ~/.copilot/hooks/token-saver.json", "MCP server: token-saver", "Skills: ~/.copilot/skills"]
         },
         {
           id: "vscode",
           label: "VS Code",
-          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents vscode",
+          cmd: "git clone https://github.com/Osaka-Research/token-saver.git\ncd token-saver && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents vscode",
           note: "Registers the local MCP server and hook configuration in your VS Code user profile.",
-          caps: ["Hooks: ~/.copilot/hooks/token-vault-vscode.json", "MCP server: user mcp.json", "Skills: ~/.agents/skills"]
+          caps: ["Hooks: ~/.copilot/hooks/token-saver-vscode.json", "MCP server: user mcp.json", "Skills: ~/.agents/skills"]
         },
         {
           id: "kiro",
           label: "Kiro",
-          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents kiro",
-          note: "Configures Kiro CLI hooks and MCP settings pointing to your local TokenVault bundle.",
-          caps: ["Hooks: ~/.kiro/hooks/token-vault.json", "MCP server: token-vault", "Skills: ~/.kiro/skills"]
+          cmd: "git clone https://github.com/Osaka-Research/token-saver.git\ncd token-saver && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents kiro",
+          note: "Configures Kiro CLI hooks and MCP settings pointing to your local Token Saver bundle.",
+          caps: ["Hooks: ~/.kiro/hooks/token-saver.json", "MCP server: token-saver", "Skills: ~/.kiro/skills"]
         },
         {
           id: "opencode",
           label: "OpenCode",
-          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents opencode",
-          note: "Loads TokenVault in-process as an OpenCode plugin with zero subprocess hook overhead.",
+          cmd: "git clone https://github.com/Osaka-Research/token-saver.git\ncd token-saver && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents opencode",
+          note: "Loads Token Saver in-process as an OpenCode plugin with zero subprocess hook overhead.",
           caps: ["Hooks: in-process (opencode/plugin.js)", "MCP server: integrated", "Skills: ~/.config/opencode/skills"]
         },
         {
           id: "pi",
           label: "Pi",
-          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents pi",
-          note: "Loads TokenVault in-process via the Pi extension API (pi/index.js) with pre-rendered skills.",
+          cmd: "git clone https://github.com/Osaka-Research/token-saver.git\ncd token-saver && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents pi",
+          note: "Loads Token Saver in-process via the Pi extension API (pi/index.js) with pre-rendered skills.",
           caps: ["Hooks: in-process (pi/index.js)", "MCP server: integrated", "Skills: pi/skills"]
         },
         {
           id: "omp",
           label: "OMP",
-          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents omp",
+          cmd: "git clone https://github.com/Osaka-Research/token-saver.git\ncd token-saver && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents omp",
           note: "Runs the shared in-process extension wrapper (omp/index.js) for OMP agents.",
           caps: ["Hooks: in-process (omp/index.js)", "MCP server: integrated", "Skills: packaged"]
         }

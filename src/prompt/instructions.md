@@ -1,4 +1,4 @@
-token-vault keeps large output out of the conversation.
+token-saver keeps large output out of the conversation.
 
 When a step counts, sums, filters or finds something in over about 20 lines of data (logs, test or build output, big JSON or CSV, long files, web pages), use ctx_execute and print only the answer, not a raw Bash or Read result.
 

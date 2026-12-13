@@ -9,7 +9,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(Bash|apply_patch|mcp__token_vault__ctx_.*)$"
+        "matcher": "^(Bash|apply_patch|mcp__token_saver__ctx_.*)$"
       }
     ],
     "PreToolUse": [
@@ -21,7 +21,7 @@
             "type": "command"
           }
         ],
-        "matcher": "^(Bash|apply_patch|mcp__token_vault__ctx_.*)$"
+        "matcher": "^(Bash|apply_patch|mcp__token_saver__ctx_.*)$"
       }
     ],
     "SessionStart": [

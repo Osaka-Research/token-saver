@@ -1,5 +1,5 @@
 // impl/02 §4, impl/00 §2 (store), DEVIATIONS D-M1-6, D-M1-T3-1.
-// The one config-dir reader: every module gets ~/.token-vault from here, none reads HOME again.
+// The one config-dir reader: every module gets ~/.token-saver from here, none reads HOME again.
 // D-CI-PERF-3: node:fs through getBuiltinModule; a static ESM import of node:fs also loads fs/promises, readline and streams.
 const { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync } = process.getBuiltinModule("node:fs") as typeof import("node:fs");
 import { basename, dirname, join, posix, resolve, win32 } from "node:path";
@@ -236,14 +236,14 @@ export function requireHomeDir(env: NodeJS.ProcessEnv, platform: NodeJS.Platform
   throw new CtxError("NO_HOME", { name: platform === "win32" ? "USERPROFILE" : "HOME" });
 }
 
-/** #1318 (D-DATA-DIR-ENV-1): the data root. $TOKEN_VAULT_DATA_DIR when set and not empty (resolved to an absolute path),
- *  else <home>/.token-vault. Setup, the store, the hook error log and doctor all take it from here. */
+/** #1318 (D-DATA-DIR-ENV-1): the data root. $TOKEN_SAVER_DATA_DIR when set and not empty (resolved to an absolute path),
+ *  else <home>/.token-saver. Setup, the store, the hook error log and doctor all take it from here. */
 export function dataRootOf(env: NodeJS.ProcessEnv, home: string): string {
   const dir = env[DATA_DIR_ENV];
-  return dir !== undefined && dir !== "" ? resolve(dir) : join(home, DATA_ROOT.slice(1)); // DATA_ROOT is "~" + "/.token-vault"; join drops the lead "/"
+  return dir !== undefined && dir !== "" ? resolve(dir) : join(home, DATA_ROOT.slice(1)); // DATA_ROOT is "~" + "/.token-saver"; join drops the lead "/"
 }
 
-/** impl/02 §4 steps 1-4: expand DATA_ROOT ("~/.token-vault", or $TOKEN_VAULT_DATA_DIR), create it if absent, return its realpath. */
+/** impl/02 §4 steps 1-4: expand DATA_ROOT ("~/.token-saver", or $TOKEN_SAVER_DATA_DIR), create it if absent, return its realpath. */
 export function resolveConfigDir(env: NodeJS.ProcessEnv): string {
   const set = env[DATA_DIR_ENV];
   const dir = dataRootOf(env, set !== undefined && set !== "" ? "" : requireHomeDir(env));

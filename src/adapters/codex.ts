@@ -3,14 +3,14 @@
 import type { CanonicalHookEvent, Decision, HookOutput } from "../core/contracts/types.ts";
 import { decodeClaudeShape, encodeClaudeShape } from "./claude-code.ts";
 
-export const TOOL_NAME_PREFIX = "mcp__token_vault__"; // impl/10 §1.3, DECISIONS-r9 R1
+export const TOOL_NAME_PREFIX = "mcp__token_saver__"; // impl/10 §1.3, DECISIONS-r9 R1
 
 type Source = NonNullable<CanonicalHookEvent["source"]>;
 const CODEX_SOURCES: Readonly<Record<string, Source>> = { startup: "startup", resume: "resume", clear: "clear", compact: "compact", fork: "resume" };
 
 // D-1323-CODEX-STOP-1 (#1323): Codex runs a Stop handler at each turn end (rust-v0.166.0 stop.command.input: cwd, session_id,
-// stop_hook_active, turn_id, ...). An older install left a token-vault Stop entry, so the event reaches this hook. It decodes
-// as Stop and gets the empty reply: Codex then ends the turn as usual. token-vault has no Stop work of its own.
+// stop_hook_active, turn_id, ...). An older install left a token-saver Stop entry, so the event reaches this hook. It decodes
+// as Stop and gets the empty reply: Codex then ends the turn as usual. token-saver has no Stop work of its own.
 const STOP_EVENT = "Stop";
 const EMPTY: HookOutput = { stdout: "", exitCode: 0 };
 

@@ -9,7 +9,7 @@ import type { AgentId } from "../core/contracts/types.ts";
 
 export const SAMPLE_FILE = "big.log";
 const SAMPLE_COMMAND = "cat " + SAMPLE_FILE;
-const SAMPLE_SESSION = "token-vault-doctor-hook-runs";
+const SAMPLE_SESSION = "token-saver-doctor-hook-runs";
 const SAMPLE_BYTES = OUTPUT_CAP * 4; // well over the one-read cap and the replace trigger
 const REDIRECT = "ctx_execute";
 const SEARCH_LINE = "ctx_search(";
@@ -28,7 +28,7 @@ export function sampleText(): string {
   const lines: string[] = [];
   let bytes = 0;
   for (let i = 0; bytes < SAMPLE_BYTES; i++) {
-    const l = "token-vault doctor sample line " + i;
+    const l = "token-saver doctor sample line " + i;
     lines.push(l);
     bytes += l.length + 1;
   }

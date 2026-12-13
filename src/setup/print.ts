@@ -1,4 +1,4 @@
-// src/setup/print.ts: `token-vault setup --print <id>`, the manual step for one agent with absolute paths filled
+// src/setup/print.ts: `token-saver setup --print <id>`, the manual step for one agent with absolute paths filled
 // in (owner 2026-10-25: users never type paths, JSON or scripts). Built from the same registry row setup applies,
 // so the printed step and the applied step cannot drift. Writes nothing.
 import { readFileSync } from "node:fs";
@@ -47,14 +47,14 @@ export function printPlan(row: CheckRow, env?: Record<string, string | undefined
   if (sk.kind === "dir") {
     for (const f of sk.files) steps.push({ kind: "skill", file: f.file, block: renderSkill(readFileSync(f.src, "utf8"), sk.prefixes) });
   }
-  return { agent: row.id, steps, verify: `token-vault doctor --agents ${row.id}` };
+  return { agent: row.id, steps, verify: `token-saver doctor --agents ${row.id}` };
 }
 
 function extraText(p: PrintPlan): string {
   let out = "";
   for (const s of p.steps) {
     // The hook block is a host file format (kiro writes "version": "v1"); the text names it, --json carries it.
-    if (s.kind === "hook") out += `\nHooks: add the hook block from \`token-vault setup --print ${p.agent} --json\` to ${s.file}\n(keep your own entries).\n`;
+    if (s.kind === "hook") out += `\nHooks: add the hook block from \`token-saver setup --print ${p.agent} --json\` to ${s.file}\n(keep your own entries).\n`;
     if (s.kind === "skill") out += `\nSkill: put this in ${s.file}:\n\n${s.block}`;
   }
   return out;
@@ -64,10 +64,10 @@ export function printText(p: PrintPlan): string {
   const tail = `${extraText(p)}\nThen restart the agent and check it: ${p.verify}\n`;
   const cfg = p.steps.find((s) => s.kind === "config");
   if (cfg && cfg.kind === "config") {
-    return `Manual setup for ${p.agent}. Put this in ${cfg.file}\n(If the folder or file is missing, create it. If the file exists, add the token-vault entry\nand keep the rest. These paths are for this machine.)\n\n${cfg.block}${tail}`;
+    return `Manual setup for ${p.agent}. Put this in ${cfg.file}\n(If the folder or file is missing, create it. If the file exists, add the token-saver entry\nand keep the rest. These paths are for this machine.)\n\n${cfg.block}${tail}`;
   }
   const runs = p.steps.filter((s): s is Extract<PrintStep, { kind: "run" }> => s.kind === "run");
-  if (!runs.length) return `${p.agent} has no manual step. Run: token-vault setup --agents ${p.agent}\n`;
+  if (!runs.length) return `${p.agent} has no manual step. Run: token-saver setup --agents ${p.agent}\n`;
   const ask = runs.find((s) => s.input)?.input?.trim();
   const extra = ask ? `${runs[0].argv[0]} asks to confirm: answer ${ask}.\n` : "";
   return `Manual setup for ${p.agent}. Run:\n\n${runs.map((s) => s.argv.map(shellWord).join(" ")).join("\n")}\n${extra}${tail}`;

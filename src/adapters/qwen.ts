@@ -5,7 +5,7 @@
 import type { CanonicalHookEvent, Decision, HookOutput } from "../core/contracts/types.ts";
 import { decodeClaudeShape, encodeClaudeShape } from "./claude-code.ts";
 
-export const TOOL_NAME_PREFIX = "mcp__token-vault__"; // impl/10 §1.3, DECISIONS-r9 R2
+export const TOOL_NAME_PREFIX = "mcp__token-saver__"; // impl/10 §1.3, DECISIONS-r9 R2
 
 type Source = NonNullable<CanonicalHookEvent["source"]>;
 const QWEN_SOURCES: Readonly<Record<string, Source>> = { startup: "startup", resume: "resume", clear: "clear", compact: "compact" };

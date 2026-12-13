@@ -4,7 +4,7 @@
 import type { CanonicalEventName, AuxEventName, CanonicalHookEvent, Decision, HookOutput, ToolResultInfo } from "../core/contracts/types.ts";
 import { encodeClaudeShape } from "./claude-code.ts";
 
-export const TOOL_NAME_PREFIX = "mcp_token-vault_"; // impl/10 §1.3, TECH-SPEC §3.8 VS Code row
+export const TOOL_NAME_PREFIX = "mcp_token-saver_"; // impl/10 §1.3, TECH-SPEC §3.8 VS Code row
 
 const VSCODE_EVENTS: readonly (CanonicalEventName | AuxEventName)[] = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PreCompact"];
 const MCP_PREFIX = "mcp_";

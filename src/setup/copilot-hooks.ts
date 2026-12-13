@@ -28,7 +28,7 @@ function canon(p: string): string {
 }
 
 /** The user hooks of `hooks.discover` reply `m` that come from `file`. Copilot 1.0.105 spells `source` relative to its
- *  config dir (`hooks/token-vault.json`), so a relative source is resolved against the dir that holds `hooks/`. */
+ *  config dir (`hooks/token-saver.json`), so a relative source is resolved against the dir that holds `hooks/`. */
 export function copilotHooksFromReply(m: unknown, file: string): CopilotHook[] {
   const out: CopilotHook[] = [];
   if (!isObj(m) || !isObj(m.result) || !Array.isArray(m.result.hooks)) return out;

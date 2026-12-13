@@ -1,7 +1,7 @@
 // ADR-0019 Owner decisions D1, D4, D7 (PO-NPM-2): the npm bin entry. build/build.mjs bundles it as cli.mjs with a node
 // shebang; package.json "bin" points here. For now it only routes: --help, --version, server (= server.mjs), hook
 // (= hook.mjs) and the v1 forms `hook <platform> <event>` and `mcp` (alias of server), so a v1 hook or MCP entry that
-// runs the `token-vault` bin keeps working after `npm i -g token-vault@2`. setup, doctor and upgrade: src/cli/commands.ts.
+// runs the `token-saver` bin keeps working after `npm i -g token-saver@2`. setup, doctor and upgrade: src/cli/commands.ts.
 // The sibling bundles are found from this file's real path (ADR-0019 step 1: never argv[1], npm root -g or PATH).
 import { spawn } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
@@ -23,7 +23,7 @@ const SERVER_FILE = "server.mjs";
 const HOOK_FILE = "hook.mjs";
 const PACKAGE_FILE = "package.json";
 
-// D4: v1 `token-vault hook <platform> <event>` platform names (https://github.com/Osaka-Research/token-vault/blob/274600e2ffab843e89c1dfa09b0d649e650c962f/docs/v2/spikes/setup/S-V1.md) -> v2 agent id.
+// D4: v1 `token-saver hook <platform> <event>` platform names (https://github.com/Osaka-Research/token-saver/blob/274600e2ffab843e89c1dfa09b0d649e650c962f/docs/v2/spikes/setup/S-V1.md) -> v2 agent id.
 export const V1_PLATFORM_AGENT: Readonly<Record<string, AgentId>> = Object.freeze({
   "claude-code": "claude-code",
   codex: "codex",
@@ -43,13 +43,13 @@ type Route = { kind: "exit"; code: number; stdout?: string; stderr?: string } | 
 export function route(argv: readonly string[], version: string, stdinTTY = true): Route {
   const [cmd, ...rest] = argv;
   if (cmd === "help" && rest[0] !== undefined) {
-    // clig.dev: `token-vault help <command>` is the same as `<command> --help`; a topic that is not a command is a typo.
+    // clig.dev: `token-saver help <command>` is the same as `<command> --help`; a topic that is not a command is a typo.
     if ((COMMANDS as readonly string[]).includes(rest[0])) return { kind: "cmd", cmd: rest[0] as Command, args: ["--help"] };
     if (!ALL_COMMANDS.includes(rest[0])) {
-      return { kind: "exit", code: EXIT_USAGE, stderr: `${SERVER_KEY}: no help for ${JSON.stringify(rest[0])}.${suggest(rest[0], ALL_COMMANDS)} Run token-vault --help.\n` };
+      return { kind: "exit", code: EXIT_USAGE, stderr: `${SERVER_KEY}: no help for ${JSON.stringify(rest[0])}.${suggest(rest[0], ALL_COMMANDS)} Run token-saver --help.\n` };
     }
   }
-  // D-1458-BARE-MCP-1: a host that spawns the bare bin on a pipe (Zed, v1 `"command": "token-vault", "args": []`) gets the
+  // D-1458-BARE-MCP-1: a host that spawns the bare bin on a pipe (Zed, v1 `"command": "token-saver", "args": []`) gets the
   // MCP server, as v1 did; a terminal gets help.
   if (cmd === undefined && !stdinTTY) return { kind: "run", file: SERVER_FILE, args: [] };
   if (cmd === undefined || cmd === "-h" || cmd === "--help" || cmd === "help") return { kind: "exit", code: EXIT_OK, stdout: HELP };
@@ -61,12 +61,12 @@ export function route(argv: readonly string[], version: string, stdinTTY = true)
     const agent = Object.hasOwn(V1_PLATFORM_AGENT, platform) ? V1_PLATFORM_AGENT[platform] : undefined;
     // A hook never blocks the host (impl/09 §5.2): an unknown v1 platform fails open, exit 0, empty stdout.
     if (agent === undefined) {
-      return { kind: "exit", code: EXIT_OK, stderr: `${SERVER_KEY}: unknown hook platform ${JSON.stringify(platform)}. Fix: run token-vault setup.\n` };
+      return { kind: "exit", code: EXIT_OK, stderr: `${SERVER_KEY}: unknown hook platform ${JSON.stringify(platform)}. Fix: run token-saver setup.\n` };
     }
     return { kind: "run", file: HOOK_FILE, args: [AGENT_ARG, agent] };
   }
   if ((COMMANDS as readonly string[]).includes(cmd)) return { kind: "cmd", cmd: cmd as Command, args: rest };
-  return { kind: "exit", code: EXIT_USAGE, stderr: `${SERVER_KEY}: unknown command ${JSON.stringify(cmd)}.${suggest(cmd, ALL_COMMANDS)} Run token-vault --help.\n` };
+  return { kind: "exit", code: EXIT_USAGE, stderr: `${SERVER_KEY}: unknown command ${JSON.stringify(cmd)}.${suggest(cmd, ALL_COMMANDS)} Run token-saver --help.\n` };
 }
 
 function main(): void {

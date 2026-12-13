@@ -1,11 +1,11 @@
 {
   "bin": {
-    "token-vault": "cli.mjs"
+    "token-saver": "cli.mjs"
   },
   "bugs": {
-    "url": "https://github.com/Osaka-Research/token-vault/issues"
+    "url": "https://github.com/Osaka-Research/token-saver/issues"
   },
-  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "description": "Token Saver by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
   "engines": {
     "node": ">=24.15.0"
   },
@@ -36,7 +36,7 @@
     "server.mjs",
     "skills"
   ],
-  "homepage": "https://osaka-research.github.io/token-vault/",
+  "homepage": "https://osaka-research.github.io/token-saver/",
   "keywords": [
     "claude-code",
     "codex",
@@ -51,7 +51,7 @@
     "omp",
     "mcp",
     "context-window",
-    "token-vault",
+    "token-saver",
     "osaka-research",
     "sandbox",
     "fts5",
@@ -59,7 +59,7 @@
   ],
   "license": "Elastic-2.0",
   "main": "./opencode/plugin.js",
-  "name": "token-vault",
+  "name": "token-saver",
   "omp": {
     "extensions": [
       "./omp/index.js"
@@ -75,7 +75,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Osaka-Research/token-vault.git"
+    "url": "git+https://github.com/Osaka-Research/token-saver.git"
   },
   "type": "module",
   "version": "1.0.0"

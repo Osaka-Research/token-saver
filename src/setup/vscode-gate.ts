@@ -1,5 +1,5 @@
 // D-NI-VSCODE-GATE-1: conditions under which VS Code (microsoft/vscode main, 1.144.0 bundle) has our hook file
-// ~/.copilot/hooks/token-vault-vscode.json but loads no hook (promptsServiceImpl.ts getHooks: `useChatHooks &&
+// ~/.copilot/hooks/token-saver-vscode.json but loads no hook (promptsServiceImpl.ts getHooks: `useChatHooks &&
 // isWorkspaceTrusted && areAgentHooksAllowed`; PromptsConfig.getLocationsValue + getPromptSourceFolders):
 //   - chat.useHooks is false (workspace .vscode/settings.json wins over the user settings.json);
 //   - chat.hookFilesLocations is set and leaves out "~/.copilot/hooks" (a configured object replaces the defaults);
@@ -61,7 +61,7 @@ export function vscodeSettingsGate(env: Env, home: string, cwd: string, managedF
   if (locations) {
     const v = hostConfigValueAt(locations.doc, [LOCATIONS_KEY]) as Record<string, unknown>;
     if (v[OWN_LOCATION] !== true) {
-      return `${locations.file}: ${LOCATIONS_KEY} leaves out "${OWN_LOCATION}", so VS Code does not read the token-vault hook file; add "${OWN_LOCATION}": true`;
+      return `${locations.file}: ${LOCATIONS_KEY} leaves out "${OWN_LOCATION}", so VS Code does not read the token-saver hook file; add "${OWN_LOCATION}": true`;
     }
   }
   return undefined;

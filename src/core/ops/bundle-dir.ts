@@ -1,4 +1,4 @@
-// D-OC2-BUNDLE-DIR-1 (#1306): the dir of the running token-vault bundle (server.mjs, hook.mjs, package.json sit there).
+// D-OC2-BUNDLE-DIR-1 (#1306): the dir of the running token-saver bundle (server.mjs, hook.mjs, package.json sit there).
 // The server and hook run as `node <bundle>/server.mjs`, so process.argv[1] names the bundle. An in-process plugin
 // (OpenCode, Pi) runs inside the host: argv[1] is the host's own script, under the Bun-compiled OpenCode binary
 // "B:/~BUN/root/...". There the module's own file (<pkg>/opencode/plugin.js, loaded from OpenCode's npm cache) names it.

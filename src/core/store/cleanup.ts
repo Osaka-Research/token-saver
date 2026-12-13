@@ -131,7 +131,7 @@ export function sweepDeadProjects(configDir: string): string[] {
       if (sweepOne(configDir, entry.name, cutoff)) deleted.push(entry.name);
     } catch (err) {
       // §8.2 errors: a corrupt or busy project is skipped, never deleted; the loop goes on.
-      console.error("token-vault: cleanup skipped project " + entry.name + ": " + (err as Error).message);
+      console.error("token-saver: cleanup skipped project " + entry.name + ": " + (err as Error).message);
     }
   }
   return deleted;

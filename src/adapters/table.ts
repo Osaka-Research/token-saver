@@ -67,7 +67,7 @@ export const ADAPTERS: readonly AdapterRow[] = Object.freeze([
     nativeTools: { shell: [...copilotCli.SHELL_TOOL_NAMES] }, execReadOnlyHint: false, // D-PWSH-DUMP-1
     eventMap: { SessionStart: "sessionStart", UserPromptSubmit: "userPromptSubmitted", PreToolUse: "preToolUse", PostToolUse: "postToolUse" },
     compactDelivery: "pending-flag", compactSummary: "none", hookTimeoutMs: HOOK_TIMEOUT_MS, denyChannel: "deny-reason",
-    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-vault.json" }, skillChannel: { kind: "home-dir", path: ".copilot/skills" }, // ADR-0020
+    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-saver.json" }, skillChannel: { kind: "home-dir", path: ".copilot/skills" }, // ADR-0020
     decode: copilotCli.decode, encode: copilotCli.encode,
   },
   {
@@ -76,7 +76,7 @@ export const ADAPTERS: readonly AdapterRow[] = Object.freeze([
     nativeTools: { shell: [...vscode.SHELL_TOOL_NAMES], read: [...vscode.READ_TOOL_NAMES], webfetch: [...vscode.WEBFETCH_TOOL_NAMES] }, // D-HF-VSCODE-PROJECT-1, D-N7-VSCODE-TOOLS-1
     execReadOnlyHint: false, eventMap: { ...CLAUDE_EVENTS, PreCompact: "PreCompact" },
     compactDelivery: "pending-flag", compactSummary: "none", hookTimeoutMs: HOOK_TIMEOUT_MS, denyChannel: "deny-reason",
-    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-vault-vscode.json" }, skillChannel: { kind: "home-dir", path: ".agents/skills" }, // ADR-0020, D-HQ-COPILOT-NAMES-3: Copilot CLI owns ~/.copilot/skills
+    hookChannel: { kind: "home-file", path: ".copilot/hooks/token-saver-vscode.json" }, skillChannel: { kind: "home-dir", path: ".agents/skills" }, // ADR-0020, D-HQ-COPILOT-NAMES-3: Copilot CLI owns ~/.copilot/skills
     decode: vscode.decode, encode: vscode.encode,
   },
   {
@@ -84,7 +84,7 @@ export const ADAPTERS: readonly AdapterRow[] = Object.freeze([
     nativeTools: { shell: [...kiro.SHELL_TOOL_NAMES] }, execReadOnlyHint: false, // D-HF-KIRO-SHELL-1, D-N7-KIRO-1
     eventMap: { SessionStart: "SessionStart", UserPromptSubmit: "UserPromptSubmit", PreToolUse: "PreToolUse", PostToolUse: "PostToolUse" },
     compactDelivery: "none", compactSummary: "none", hookTimeoutMs: HOOK_TIMEOUT_MS, denyChannel: "hint-only",
-    hookChannel: { kind: "home-file", path: ".kiro/hooks/token-vault.json" }, skillChannel: { kind: "home-dir", path: ".kiro/skills" }, // ADR-0020
+    hookChannel: { kind: "home-file", path: ".kiro/hooks/token-saver.json" }, skillChannel: { kind: "home-dir", path: ".kiro/skills" }, // ADR-0020
     decode: kiro.decode, encode: kiro.encode,
   },
   {

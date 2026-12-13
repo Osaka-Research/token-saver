@@ -70,7 +70,7 @@ function writeWithRollback(file: string, text: string, write: HostFileWriter, at
   try { unlinkWithRetry(trash, atomic); } catch { /* leftover backup copy; the next run overwrites it */ }
 }
 
-/** impl/07 §6 step 5: read the agent's host config, regenerate token-vault's own entries, write it back with
+/** impl/07 §6 step 5: read the agent's host config, regenerate token-saver's own entries, write it back with
  *  rollback. A file that does not exist yet is created as an empty document of its format (GP1 valid config).
  *  Returns one UpgradeChangeRow per HostConfigEdit. CONFIG_PARSE_FAILED propagates and nothing is written. */
 export function regenerateHostConfig(row: AdapterRow, home: string, opts: HostWriteOptions = {}): UpgradeChangeRow[] {

@@ -7,8 +7,8 @@
 import type { CanonicalEventName, CanonicalHookEvent, Decision, HookOutput, ToolCall, ToolResultInfo } from "../core/contracts/types.ts";
 
 // Copilot CLI 1.0.103 names MCP tools <server>-<tool> ("github-mcp-server-search_code",
-// "playwright-browser_take_screenshot" in the shipped bundle); server key "token-vault" (D-HQ-COPILOT-NAMES-2).
-export const TOOL_NAME_PREFIX = "token-vault-";
+// "playwright-browser_take_screenshot" in the shipped bundle); server key "token-saver" (D-HQ-COPILOT-NAMES-2).
+export const TOOL_NAME_PREFIX = "token-saver-";
 
 type Source = NonNullable<CanonicalHookEvent["source"]>;
 type Casing = "camel" | "snake";

@@ -134,9 +134,9 @@ function mcpFile(row: AdapterRow, home: string, env: NodeJS.ProcessEnv): string 
   return null; // marketplace/extension/plugin: the MCP entry ships in the plugin manifest under the plugin root
 }
 
-// D-C166-NATIVE-CWD-1: `codex plugin add token-vault@token-vault` writes no mcp_servers entry and no hooks.json. Codex
-// keeps the plugin's own .codex-plugin/{mcp,hooks}.json in <CODEX_HOME>/plugins/cache/<marketplace>/token-vault/<version>
-// and the switch in config.toml [plugins."token-vault@token-vault"]. D3 reads those when the switch is on.
+// D-C166-NATIVE-CWD-1: `codex plugin add token-saver@token-saver` writes no mcp_servers entry and no hooks.json. Codex
+// keeps the plugin's own .codex-plugin/{mcp,hooks}.json in <CODEX_HOME>/plugins/cache/<marketplace>/token-saver/<version>
+// and the switch in config.toml [plugins."token-saver@token-saver"]. D3 reads those when the switch is on.
 const CODEX_PLUGIN_KEY = `${SERVER_KEY}@${SERVER_KEY}`;
 const CODEX_PLUGIN_SUBDIR = ".codex-plugin";
 const CODEX_PLUGIN_MCP_FILE = "mcp.json";
@@ -181,18 +181,18 @@ function nativeMcpWrong(dir: string, row: AdapterRow): boolean {
   }
 }
 
-// D-OC2-D3-PLUGINS-1 (#1307): OpenCode loads token-vault from a list entry: "plugin" (1.x) or "plugins" (2.x), as the
-// npm spec ("token-vault@2.0.1", "token-vault@latest"), the release git spec, the package dir setup writes, or an
-// object with "package", or a tuple [spec, options]. `opencode plugin add token-vault` (2.x, "plugins") and
-// `opencode plugin token-vault --global` (1.19, "plugin") write the bare name; under 1.x "plugin" it is the v1 entry
-// that D4 reports only while OpenCode's cache holds token-vault 1.x (D-1494-OC119-BARE-NATIVE-1).
+// D-OC2-D3-PLUGINS-1 (#1307): OpenCode loads token-saver from a list entry: "plugin" (1.x) or "plugins" (2.x), as the
+// npm spec ("token-saver@2.0.1", "token-saver@latest"), the release git spec, the package dir setup writes, or an
+// object with "package", or a tuple [spec, options]. `opencode plugin add token-saver` (2.x, "plugins") and
+// `opencode plugin token-saver --global` (1.19, "plugin") write the bare name; under 1.x "plugin" it is the v1 entry
+// that D4 reports only while OpenCode's cache holds token-saver 1.x (D-1494-OC119-BARE-NATIVE-1).
 function opencodeEntrySpec(entry: unknown): unknown {
   // D-R49-DOCTOR-1339-2: the tuple form [spec, options] (the 1.x "plugin" schema; 2.x still reads it) names the spec first.
   return isObject(entry) ? entry[OPENCODE_PACKAGE_FIELD] : Array.isArray(entry) ? entry[0] : entry;
 }
 /** D-R54-OC2-BARE-NATIVE-1 (#1344), D-1494-OC119-BARE-NATIVE-1 (#1494): the entry the host's own install writes, which
- *  OpenCode loads from npm: the npm spec "token-vault@<tag>" under either key, or the bare name (2.x "plugins",
- *  1.19 "plugin"). `bareV1` (opencodeBareLoadsV1): OpenCode's cache holds token-vault 1.x, so the bare name under
+ *  OpenCode loads from npm: the npm spec "token-saver@<tag>" under either key, or the bare name (2.x "plugins",
+ *  1.19 "plugin"). `bareV1` (opencodeBareLoadsV1): OpenCode's cache holds token-saver 1.x, so the bare name under
  *  "plugin" loads v1 and stays the entry D4 reports. Setup and doctor share this one rule. */
 export function isNativeOpencodeEntry(entry: unknown, key: string, bareV1: boolean): boolean {
   const spec = opencodeEntrySpec(entry);
@@ -260,7 +260,7 @@ function packageResolves(fromDir: string): boolean {
 export interface OpencodeDirPlugin { file: string; loads: boolean; }
 
 /** D-R54-OC-PLUGINS-DIR-1 (#1349): each plugin file in an OpenCode plugins dir whose module names include the package
- *  ("token-vault", "token-vault/server") or a path to our bundle's opencode/plugin.js. loads = OpenCode can resolve
+ *  ("token-saver", "token-saver/server") or a path to our bundle's opencode/plugin.js. loads = OpenCode can resolve
  *  that module: the package is in node_modules next to the file or above it, or the path names a file that exists.
  *  A file with no resolvable module makes OpenCode log "failed to load plugin ... Cannot find package" (review round 1). */
 export function opencodeDirPlugins(dirs: readonly string[]): OpencodeDirPlugin[] {
@@ -327,7 +327,7 @@ function opencodeValueListed(value: unknown, bareV1: boolean): boolean {
   return opencodeMcpOwn(mcp[SERVER_KEY]) || (isObject(mcp.servers) && opencodeMcpOwn(mcp.servers[SERVER_KEY]));
 }
 
-/** True when any OpenCode config file (config dir, then project) lists token-vault under "plugin" or "plugins", or runs its server as a local MCP entry. */
+/** True when any OpenCode config file (config dir, then project) lists token-saver under "plugin" or "plugins", or runs its server as a local MCP entry. */
 function opencodeListed(file: string, worktree: string, bareV1: boolean): boolean {
   const dirs = [dirname(file), worktree];
   if (dirs.some((dir) => OPENCODE_CONFIG_FILES.some((name) => opencodeValueListed(opencodeFileValue(join(dir, name)), bareV1)))) return true;
@@ -428,7 +428,7 @@ function checkPiInstall(env: NodeJS.ProcessEnv, home: string, worktree: string):
 }
 
 // ADR-0026 decision 7 (D-OMP-DOCTOR-1): OMP records its plugins in <store>/omp-plugins.lock.json and installs them as
-// dependencies of <store>/package.json; token-vault must be in both and enabled. Fix lines are OMP's own verbs.
+// dependencies of <store>/package.json; token-saver must be in both and enabled. Fix lines are OMP's own verbs.
 // #1415 D-OMP-STORE-PATH-1: <store> is where OMP itself keeps it (ompPluginsDirOf: $XDG_DATA_HOME/omp, the PI_CONFIG_DIR root, else ~/.omp).
 const OMP_LOCK_FILE = "omp-plugins.lock.json";
 function readJson(file: string): Record<string, unknown> | undefined {
@@ -550,7 +550,7 @@ function opencodeDoubleFire(worktree: string, env: NodeJS.ProcessEnv, bundleDir:
   return native && ownAt !== undefined ? fail("D5b", D5B_OPENCODE_DETAIL(ownAt.file, ownAt.entry), D5B_OPENCODE_FIX) : pass("D5b");
 }
 
-/** D-DOCTOR-ISSUE-1: the host files that hold this agent's token-vault entries, for the issue report file. */
+/** D-DOCTOR-ISSUE-1: the host files that hold this agent's token-saver entries, for the issue report file. */
 export function configPaths(row: AdapterRow, env: NodeJS.ProcessEnv, worktree: string): { label: string; path: string }[] {
   const home = homeDirOf(env);
   if (home === null) return [];

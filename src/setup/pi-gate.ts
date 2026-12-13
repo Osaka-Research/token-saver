@@ -1,4 +1,4 @@
-// D-NI-PI-GATE-1: conditions under which pi 1.4.0 lists the token-vault package but loads none of its hooks (live, temp
+// D-NI-PI-GATE-1: conditions under which pi 1.4.0 lists the token-saver package but loads none of its hooks (live, temp
 // HOME, fake OpenAI-compatible model; `pi list` showed the package in each case, the model got the full 208 KB file):
 //   - the packages[] entry carries an extensions filter that leaves out pi/index.js: [] , "!pi/*", "!pi/index.js",
 //     "-pi/index.js", an include list without it, ["**", "!pi/index.js"] (dist/core/package-manager.js applyPatterns);
@@ -31,7 +31,7 @@ function load(file: string): Source | undefined {
 
 const real = (p: string): string => { try { return realpathSync(p); } catch { return path.resolve(p); } };
 
-/** Last path segment of a packages[] source without a scheme, a @version/@ref or .git: "git:github.com/a/token-vault@release" -> "token-vault". */
+/** Last path segment of a packages[] source without a scheme, a @version/@ref or .git: "git:github.com/a/token-saver@release" -> "token-saver". */
 function sourceName(source: string): string {
   let s = source;
   for (const p of SOURCE_PREFIXES) if (s.startsWith(p)) s = s.slice(p.length);
@@ -50,7 +50,7 @@ function isOwn(source: unknown, pkgDir: string, base: string): boolean {
 
 interface Entry { source: Source; patterns: string[] | undefined }
 
-/** The packages[] entries of one settings file that name token-vault, with their extensions patterns (undefined: no filter). */
+/** The packages[] entries of one settings file that name token-saver, with their extensions patterns (undefined: no filter). */
 function ownEntries(src: Source, pkgDir: string): Entry[] {
   const list = hostConfigValueAt(src.doc, [PI_PACKAGES_KEY]);
   if (!Array.isArray(list)) return [];
@@ -108,7 +108,7 @@ function projectTrusted(agentDir: string, userDoc: unknown, cwd: string): boolea
 /** The user settings file `pi install` writes packages[] to. */
 export const piUserSettings = (env: Env, home: string): string => path.join(piAgentDirOf(env as NodeJS.ProcessEnv, home), SETTINGS_FILE);
 
-/** D-R38-PI-D3-1: the settings file whose packages[] lists token-vault in any form `pi install` writes (npm spec with or
+/** D-R38-PI-D3-1: the settings file whose packages[] lists token-saver in any form `pi install` writes (npm spec with or
  *  without @version, {source}, git, local dir): the trusted project .pi/settings.json (`pi install -l`) first, else the
  *  user settings. Undefined when neither lists it. */
 export function piInstalledIn(env: Env, home: string, pkgDir: string, cwd: string): string | undefined {
@@ -129,7 +129,7 @@ export function piSettingsGate(env: Env, home: string, pkgDir: string, cwd: stri
   const effective = projectOwn.length ? projectOwn : user ? ownEntries(user, pkgDir) : [];
   for (const e of effective) {
     if (e.patterns !== undefined && !loads(e.patterns, pkgDir)) {
-      return `${e.source.file}: the packages[] entry for token-vault has extensions ${JSON.stringify(e.patterns)}, which leaves out ${OWN_FILE}, so pi loads no hook; remove the "extensions" filter from that entry`;
+      return `${e.source.file}: the packages[] entry for token-saver has extensions ${JSON.stringify(e.patterns)}, which leaves out ${OWN_FILE}, so pi loads no hook; remove the "extensions" filter from that entry`;
     }
   }
   return undefined;
