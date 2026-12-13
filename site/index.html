@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TokenVault — Local Context Window Engine | Osaka Research</title>
+  <meta name="description" content="TokenVault by Osaka Research keeps bulky tool output out of your coding agent's context window using local sandboxes and SQLite FTS5 indexing. Works across 11 coding agents with zero telemetry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F7F8FA;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #EFF6FF;
+      --cobalt-border: #BFDBFE;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --line: #CBD5E1;
+      --line-soft: #E2E8F0;
+      --code-bg: #0F172A;
+      --code-ink: #E2E8F0;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --max-w: 1140px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--cobalt);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    code, pre {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 248, 250, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--cobalt);
+      border-radius: 1px;
+    }
+
+    .brand-org {
+      font-family: "IBM Plex Sans", sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--subtle);
+      padding-left: 12px;
+      border-left: 1px solid var(--line);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-cta {
+      padding: 7px 14px;
+      background: var(--ink);
+      color: #FFFFFF !important;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+    }
+
+    .nav-cta:hover {
+      background: #1E293B;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    .hero-copy h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(36px, 4.6vw, 54px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      margin: 0 0 20px;
+      color: var(--ink);
+    }
+
+    .hero-copy p {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 48ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-weight: 500;
+      font-size: 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--cobalt);
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #1E40AF;
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      text-decoration: none;
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .fact-val {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .fact-label {
+      font-size: 13px;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+
+    /* Interactive Compression Simulator (Centerpiece) */
+    .sim-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line-soft);
+      flex-wrap: wrap;
+    }
+
+    .sim-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .mode-btn.raw-active[aria-pressed="true"] {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .sim-scenarios {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .scenario-btn {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--paper);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .scenario-btn:hover {
+      border-color: var(--line);
+    }
+
+    .scenario-btn[aria-selected="true"] {
+      background: var(--cobalt-soft);
+      border-color: var(--cobalt);
+    }
+
+    .scenario-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .scenario-meta {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+
+    .sim-meter-block {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meter-numbers {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .meter-badge {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-border);
+    }
+
+    .meter-badge.raw {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .meter-track {
+      height: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line-soft);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 2%;
+      background: var(--cobalt);
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+    }
+
+    .meter-fill.raw {
+      background: var(--amber);
+    }
+
+    .meter-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 6px;
+    }
+
+    .sim-output {
+      margin: 0;
+      padding: 16px 18px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      min-height: 185px;
+      max-height: 220px;
+    }
+
+    /* Sections */
+    section.block {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .section-head {
+      max-width: 64ch;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(26px, 3vw, 34px);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 10px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* Install Picker */
+    .install-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .agent-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .agent-tab {
+      border: 1px solid var(--line-soft);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .agent-tab:hover {
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .agent-tab[aria-selected="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .install-body {
+      padding: 22px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .code-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      overflow-x: auto;
+    }
+
+    .code-box pre {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #E2E8F0;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #334155;
+    }
+
+    .install-meta {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .install-meta h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 16px;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .install-meta ul {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .install-meta li {
+      font-size: 13.5px;
+    }
+
+    /* Pipeline (true 4-step sequence) */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-top: 3px solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+    }
+
+    .step-num {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cobalt);
+      margin-bottom: 10px;
+    }
+
+    .step h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Benchmark Table */
+    .data-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .num {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+
+    .saved {
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+
+    /* Tools Reference */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .tool-cell {
+      background: var(--surface);
+      padding: 20px;
+    }
+
+    .tool-name {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+
+    .tool-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Privacy & Guarantees */
+    .guarantees {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .guarantee h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      margin: 0 0 6px;
+    }
+
+    .guarantee p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 52ch;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0 56px;
+      font-size: 13.5px;
+      color: var(--subtle);
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .footer-notice {
+      max-width: 68ch;
+      line-height: 1.6;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .install-body,
+      .pipeline,
+      .tools-grid,
+      .guarantees {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-org {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a:not(.nav-cta) {
+        display: none;
+      }
+
+      .sim-scenarios {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-facts {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .meter-fill {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>TokenVault</span>
+        <span class="brand-org">Osaka Research</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#install">Install</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#tools">Tools</a>
+        <a class="nav-cta" href="https://github.com/Osaka-Research/token-vault">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Keep tool bloat out of your agent's context window.</h1>
+          <p>
+            TokenVault is a local-first MCP server and hook engine from Osaka Research.
+            It runs noisy commands in an isolated sandbox, indexes full outputs in SQLite FTS5,
+            and returns only the snippets your coding agent actually asks for.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#install">Install for your agent</a>
+            <a class="btn-secondary" href="https://github.com/Osaka-Research/token-vault">Inspect source</a>
+          </div>
+          <div class="hero-facts">
+            <div>
+              <div class="fact-val">99.4%</div>
+              <div class="fact-label">Median bytes saved</div>
+            </div>
+            <div>
+              <div class="fact-val">11</div>
+              <div class="fact-label">Coding agents</div>
+            </div>
+            <div>
+              <div class="fact-val">0 B</div>
+              <div class="fact-label">Telemetry sent</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-panel" aria-label="Interactive TokenVault compression simulator">
+          <div class="sim-header">
+            <span class="sim-title">Context Window Simulator</span>
+            <div class="mode-switch" role="group" aria-label="Context mode toggle">
+              <button class="mode-btn" id="btn-vault" type="button" aria-pressed="true">TokenVault FTS5</button>
+              <button class="mode-btn raw-active" id="btn-raw" type="button" aria-pressed="false">Raw tool output</button>
+            </div>
+          </div>
+
+          <div class="sim-scenarios" role="tablist" aria-label="Tool output workloads">
+            <button class="scenario-btn" type="button" role="tab" aria-selected="true" data-scenario="playwright">
+              <span class="scenario-name">Playwright DOM snapshot</span>
+              <span class="scenario-meta">142,840 B raw &middot; 1,180 B vaulted</span>
+            </button>
+            <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="ci">
+              <span class="scenario-name">GitHub PR diff + CI log</span>
+              <span class="scenario-meta">88,420 B raw &middot; 940 B vaulted</span>
+            </button>
+            <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="tests">
+              <span class="scenario-name">Test suite failure dump</span>
+              <span class="scenario-meta">64,190 B raw &middot; 820 B vaulted</span>
+            </button>
+            <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="session">
+              <span class="scenario-name">Post-compaction resume</span>
+              <span class="scenario-meta">442,893 B raw &middot; 2,019 B vaulted</span>
+            </button>
+          </div>
+
+          <div class="sim-meter-block">
+            <div class="meter-row">
+              <span class="meter-numbers" id="sim-bytes">1,180 B (~295 tokens)</span>
+              <span class="meter-badge" id="sim-badge">99.2% saved</span>
+            </div>
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill" id="sim-fill"></div>
+            </div>
+            <div class="meter-caption">
+              <span id="sim-status">Indexed in ~/.token-vault/projects/.../context.db</span>
+              <span id="sim-pct">0.15% of 200K window</span>
+            </div>
+          </div>
+
+          <pre class="sim-output"><code id="sim-code"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Install in one command</h2>
+          <p>
+            Requires Node 24.15.0 or newer (uses built-in <code>node:sqlite</code> with FTS5).
+            Pick your coding agent below to copy its native install and verification commands.
+          </p>
+        </div>
+
+        <div class="install-shell">
+          <div class="agent-tabs" role="tablist" aria-label="Supported coding agents" id="agent-tabs"></div>
+          <div class="install-body">
+            <div class="code-box">
+              <button class="copy-btn" type="button" id="copy-install">Copy</button>
+              <pre><code id="install-cmd"></code></pre>
+            </div>
+            <div class="install-meta">
+              <h3 id="install-agent-title">Claude Code</h3>
+              <p id="install-agent-note"></p>
+              <ul id="install-agent-caps"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="how-it-works">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>How TokenVault works</h2>
+          <p>
+            Every heavy tool call passes through a four-stage local pipeline so your agent keeps
+            full recall without burning its context budget.
+          </p>
+        </div>
+
+        <div class="pipeline">
+          <div class="step">
+            <div class="step-num">01 / Intercept</div>
+            <h3>Hook oversized calls</h3>
+            <p>
+              Native agent hooks catch large file reads, noisy shell output, and third-party MCP
+              payloads over 4 KB before they land in the conversation transcript.
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-num">02 / Sandbox</div>
+            <h3>Execute in isolation</h3>
+            <p>
+              <code>ctx_execute</code> and <code>ctx_batch</code> run scripts in a local subprocess.
+              Your agent parses JSON, logs, or HTML in code and prints only the answer.
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-num">03 / Index</div>
+            <h3>Vault in SQLite FTS5</h3>
+            <p>
+              Full raw outputs are chunked and stored locally in <code>~/.token-vault</code>
+              with BM25 ranking, Porter stemming, and zero external databases.
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-num">04 / Retrieve</div>
+            <h3>Query &amp; resume</h3>
+            <p>
+              <code>ctx_search</code> pulls exact ranked snippets on demand, and
+              <code>ctx_resume</code> restores structured session state after context compaction.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="benchmarks">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Measured context reduction</h2>
+          <p>
+            Results from the repository benchmark suite (<code>bench/</code>, inherited from upstream
+            <code>context-mode</code> benchmarks) measuring raw tool bytes versus bytes returned to the LLM context.
+          </p>
+        </div>
+
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Workload</th>
+                <th>Raw output</th>
+                <th>In context</th>
+                <th>Estimated tokens</th>
+                <th>Reduction</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Full debugging session (<code>g-session-total</code>)</td>
+                <td class="num">281,261 B</td>
+                <td class="num">3,266 B</td>
+                <td class="num">~70K &rarr; 817</td>
+                <td class="saved">98.8%</td>
+              </tr>
+              <tr>
+                <td>Resume after compaction (<code>e-long-session</code>)</td>
+                <td class="num">442,893 B</td>
+                <td class="num">2,019 B</td>
+                <td class="num">~111K &rarr; 505</td>
+                <td class="saved">99.5%</td>
+              </tr>
+              <tr>
+                <td>Median across 36 workloads (&ge; 10 KB raw)</td>
+                <td class="num">&ge; 10,240 B</td>
+                <td class="num">Top BM25 chunks</td>
+                <td class="num">4 B / token</td>
+                <td class="saved">99.4%</td>
+              </tr>
+              <tr>
+                <td>PostToolUse replace path (28,390 replayed calls)</td>
+                <td class="num">37.9 MB</td>
+                <td class="num">22.0 MB</td>
+                <td class="num">4 KB trigger</td>
+                <td class="saved">42.0%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="tools">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Nine MCP tools, zero bloat</h2>
+          <p>
+            Every tool description is statically length-capped at build time so registering
+            TokenVault costs minimal system prompt budget.
+          </p>
+        </div>
+
+        <div class="tools-grid">
+          <div class="tool-cell">
+            <div class="tool-name">ctx_execute</div>
+            <p class="tool-desc">Run code or shell commands in a local sandbox; automatically vaults oversized stdout and returns a concise preview with search handle.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_batch</div>
+            <p class="tool-desc">Execute multiple commands and search queries in a single tool round-trip to cut latency and context churn.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_index</div>
+            <p class="tool-desc">Chunk and index local files, markdown docs, logs, or fetched URLs into the project SQLite FTS5 database.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_search</div>
+            <p class="tool-desc">Search vaulted outputs, indexed docs, or session timeline with BM25 ranking, ordered reads, and pagination.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_resume</div>
+            <p class="tool-desc">Return the compact structured session state block (open errors, decisions, edited files) after compaction.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_stats</div>
+            <p class="tool-desc">Display an offline breakdown of raw bytes intercepted, bytes returned, and token savings by tool and agent.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_doctor</div>
+            <p class="tool-desc">Run 12 diagnostic checks covering Node, SQLite, host config, hook round-trip, MCP health, and shell setup.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_upgrade</div>
+            <p class="tool-desc">Update TokenVault and refresh only its own entries in your agent config without touching your custom settings.</p>
+          </div>
+          <div class="tool-cell">
+            <div class="tool-name">ctx_purge</div>
+            <p class="tool-desc">Permanently clear vaulted rows by <code>session</code>, <code>source</code>, or <code>project</code> scope.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="privacy">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Local-first by construction</h2>
+          <p>
+            No accounts, no cloud proxy, no telemetry endpoints. TokenVault ships as a single
+            self-contained Node 24 bundle with verified SHA-256 checksums.
+          </p>
+        </div>
+
+        <div class="guarantees">
+          <div class="guarantee">
+            <h3>All indexes stay on disk</h3>
+            <p>
+              Project databases live under <code>~/.token-vault/projects/&lt;key&gt;/context.db</code>
+              (overridable via <code>TOKEN_VAULT_DATA_DIR</code>). Nothing is uploaded anywhere.
+            </p>
+          </div>
+          <div class="guarantee">
+            <h3>Offline after installation</h3>
+            <p>
+              Sandboxed execution, file indexing, BM25 search, and session compaction recovery
+              all run locally with zero runtime npm dependencies.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div class="footer-notice">
+        <strong>TokenVault</strong> by <a href="https://github.com/Osaka-Research">Osaka Research</a>.<br />
+        Derivative notice (ELv2): TokenVault is a modified derivative work based on
+        <a href="https://github.com/mksglu/context-mode">mksglu/context-mode</a>
+        (Copyright 2026 Mert Koseoglu), distributed under the
+        <a href="https://github.com/Osaka-Research/token-vault/blob/main/LICENSE">Elastic License 2.0 (ELv2)</a>.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Osaka-Research/token-vault">Repository</a>
+        <a href="https://github.com/Osaka-Research/token-vault/blob/main/NOTICE.md">Notice</a>
+        <a href="https://github.com/Osaka-Research/token-vault/blob/main/LICENSE">License</a>
+        <a href="https://github.com/Osaka-Research">Osaka Research</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const WINDOW_BYTES = 800000; // 200K tokens at 4 B/token
+
+      const SCENARIOS = {
+        playwright: {
+          rawBytes: 142840,
+          vaultBytes: 1180,
+          vaultOutput:
+`[token-vault] Indexed 142,840 B as source "s9k2" (38 FTS5 chunks)
+
+Matched snippet (BM25 score 14.8):
+  button[data-testid="checkout-submit"] disabled=false
+  form#billing-address > input[name="postal_code"] error="Invalid ZIP"
+  div.cart-summary-total => "$148.00"
+
+Cut, 142840 B. Call ctx_search({queries:["checkout error"], source:"s9k2"}) ([""] in order)`,
+          rawOutput:
+`<html lang="en"><head><meta charset="utf-8"><style>
+/* 1,420 lines of inlined CSS and SVG sprites omitted... */
+</style></head><body><div id="__next"><header class="nav-0x9f2a">
+  <nav aria-label="Main"><ul><li><a href="/catalog">...</a></li>
+  <!-- 3,840 DOM nodes dumped straight into the LLM context window -->
+  <div data-hydrate="true" data-props="{&quot;items&quot;:[...138 KB...]}">
+  ...
+  (35,710 tokens consumed by a single browser snapshot)`
+        },
+        ci: {
+          rawBytes: 88420,
+          vaultBytes: 940,
+          vaultOutput:
+`[token-vault] Indexed 88,420 B as source "ci4m" (24 FTS5 chunks)
+
+Matched snippet (BM25 score 16.2):
+  FAIL src/auth/jwt.test.ts:44
+    Expected: 401 Unauthorized
+    Received: 500 TypeError: Cannot read properties of undefined (reading 'kid')
+    at verifyHeader (src/auth/jwt.ts:89:19)
+
+Cut, 88420 B. Call ctx_search({queries:["FAIL TypeError"], source:"ci4m"}) ([""] in order)`,
+          rawOutput:
+`Run npm ci
+added 914 packages in 28s
+> tsc --noEmit
+> vitest run --reporter=verbose
+ ✓ src/core/hash.test.ts (14 tests) 18ms
+ ✓ src/core/router.test.ts (32 tests) 41ms
+ ✓ src/core/session.test.ts (27 tests) 63ms
+ ... 1,180 passing test lines and webpack build logs ...
+ (22,105 tokens consumed before reaching line 1,204 where the error is)`
+        },
+        tests: {
+          rawBytes: 64190,
+          vaultBytes: 820,
+          vaultOutput:
+`[token-vault] Sandbox exit 1 · Indexed 64,190 B as source "t7q1"
+
+Summary printed by sandbox script:
+  3 failed / 412 passed
+  - store/fts5.test.ts:112  SQLITE_BUSY on concurrent writer
+  - hooks/replace.test.ts:88  preview exceeded 4096 B cap
+  - cli/doctor.test.ts:204  missing git binary in PATH
+
+Cut, 64190 B. Call ctx_search({queries:["SQLITE_BUSY"], source:"t7q1"}) ([""] in order)`,
+          rawOutput:
+`TAP version 13
+# Subtest: store/fts5.test.ts
+    ok 1 - creates schema
+    ok 2 - inserts 5000 chunks
+    ok 3 - ranks BM25 queries
+    ... 409 passing assertions + verbose SQL trace dumps ...
+    not ok 112 - concurrent writer
+ (16,048 tokens consumed by verbose test runner output)`
+        },
+        session: {
+          rawBytes: 442893,
+          vaultBytes: 2019,
+          vaultOutput:
+`<token_vault_state session="ses_8f2a" upto="turn_47">
+  open_errors:
+    - src/core/store/db.ts:142 WAL checkpoint lock during parallel hook
+  decisions:
+    - Keep SQLite FTS5 Porter tokenizer; drop external vector deps
+    - Cap replace stub to 96 B + handle line
+  edited_files:
+    - src/core/store/db.ts, src/core/hooks/replace.ts, build/manifests.ts
+  indexed_sources: 19 (query via ctx_search(scope:"session"))
+</token_vault_state>`,
+          rawOutput:
+`[Compaction transcript: 442,893 B across 47 turns]
+Turn 1: User asked to investigate hook latency...
+Turn 2: Read src/entries/hook.ts (14 KB)...
+Turn 3: Ran benchmark suite (62 KB)...
+... 44 more turns of full tool calls, diffs, and retries ...
+(110,723 tokens — over half of a 200K context window burned just to resume)`
+        }
+      };
+
+      let activeScenario = "playwright";
+      let activeMode = "vault";
+
+      const btnVault = document.getElementById("btn-vault");
+      const btnRaw = document.getElementById("btn-raw");
+      const simBytes = document.getElementById("sim-bytes");
+      const simBadge = document.getElementById("sim-badge");
+      const simFill = document.getElementById("sim-fill");
+      const simStatus = document.getElementById("sim-status");
+      const simPct = document.getElementById("sim-pct");
+      const simCode = document.getElementById("sim-code");
+      const scenarioBtns = Array.from(document.querySelectorAll(".scenario-btn"));
+
+      function renderSim() {
+        const s = SCENARIOS[activeScenario];
+        const isRaw = activeMode === "raw";
+        const bytes = isRaw ? s.rawBytes : s.vaultBytes;
+        const tokens = Math.round(bytes / 4);
+        const pctWindow = Math.min(100, (bytes / WINDOW_BYTES) * 100);
+        const savedPct = (((s.rawBytes - s.vaultBytes) / s.rawBytes) * 100).toFixed(1);
+
+        btnVault.setAttribute("aria-pressed", String(!isRaw));
+        btnRaw.setAttribute("aria-pressed", String(isRaw));
+
+        simBytes.textContent = bytes.toLocaleString("en-US") + " B (~" + tokens.toLocaleString("en-US") + " tokens)";
+        simBadge.textContent = isRaw ? "Unfiltered raw dump" : savedPct + "% saved";
+        simBadge.classList.toggle("raw", isRaw);
+
+        simFill.style.width = Math.max(1.5, pctWindow).toFixed(2) + "%";
+        simFill.classList.toggle("raw", isRaw);
+
+        simStatus.textContent = isRaw
+          ? "Sent directly into model context window"
+          : "Indexed locally in ~/.token-vault/projects/.../context.db";
+        simPct.textContent = pctWindow.toFixed(2) + "% of 200K window";
+        simCode.textContent = isRaw ? s.rawOutput : s.vaultOutput;
+
+        scenarioBtns.forEach(function (btn) {
+          btn.setAttribute("aria-selected", String(btn.dataset.scenario === activeScenario));
+        });
+      }
+
+      btnVault.addEventListener("click", function () { activeMode = "vault"; renderSim(); });
+      btnRaw.addEventListener("click", function () { activeMode = "raw"; renderSim(); });
+      scenarioBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeScenario = btn.dataset.scenario;
+          renderSim();
+        });
+      });
+
+      // Install Picker
+      const AGENTS = [
+        {
+          id: "claude-code",
+          label: "Claude Code",
+          cmd: "claude plugin marketplace add Osaka-Research/token-vault\nclaude plugin install token-vault@token-vault\n\n# verify inside Claude Code\n/ctx-doctor",
+          note: "Installs directly from the Osaka-Research/token-vault GitHub marketplace with prebuilt bundles, hooks, MCP server, and slash skills.",
+          caps: ["Hooks: packaged (PreToolUse, PostToolUse, SessionStart)", "MCP server: token-vault (9 tools)", "Skills: /ctx-doctor, /ctx-stats, /ctx-upgrade"]
+        },
+        {
+          id: "codex",
+          label: "Codex",
+          cmd: "codex plugin marketplace add Osaka-Research/token-vault\ncodex plugin add token-vault@token-vault\n\n# verify\ncodex mcp list",
+          note: "Installs the local Codex plugin from Osaka-Research/token-vault with hooks, MCP server, and Codex-rendered skills.",
+          caps: ["Hooks: .codex-plugin/hooks.json", "MCP server: token-vault (9 tools)", "Skills: pre-rendered for Codex"]
+        },
+        {
+          id: "gemini",
+          label: "Gemini CLI",
+          cmd: "gemini extensions install https://github.com/Osaka-Research/token-vault\n\n# verify\nGEMINI_CLI_TRUST_WORKSPACE=true gemini mcp list",
+          note: "Installs as a native Gemini CLI extension directly from GitHub with BeforeTool/AfterTool/PreCompress hooks.",
+          caps: ["Hooks: hooks/hooks.json", "MCP server: token-vault (9 tools)", "Skills: packaged in extension"]
+        },
+        {
+          id: "qwen",
+          label: "Qwen Code",
+          cmd: "qwen extensions install https://github.com/Osaka-Research/token-vault:token-vault\n\n# verify\nqwen mcp list",
+          note: "Installs as a Qwen Code extension from GitHub with hooks/qwen.json and MCP tools.",
+          caps: ["Hooks: hooks/qwen.json", "MCP server: token-vault (9 tools)", "Skills: packaged in extension"]
+        },
+        {
+          id: "zcode",
+          label: "ZCode",
+          cmd: "zcode plugins marketplace add Osaka-Research/token-vault\nzcode plugins install token-vault@token-vault",
+          note: "Installs from the GitHub marketplace using .zcode-plugin/plugin.json and ZCode-prefixed tool matchers.",
+          caps: ["Hooks: .zcode-plugin/hooks.json", "MCP server: token-vault (9 tools)", "Skills: packaged"]
+        },
+        {
+          id: "copilot-cli",
+          label: "Copilot CLI",
+          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents copilot-cli",
+          note: "Builds the self-contained bundle locally and registers hooks and MCP config for GitHub Copilot CLI.",
+          caps: ["Hooks: ~/.copilot/hooks/token-vault.json", "MCP server: token-vault", "Skills: ~/.copilot/skills"]
+        },
+        {
+          id: "vscode",
+          label: "VS Code",
+          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents vscode",
+          note: "Registers the local MCP server and hook configuration in your VS Code user profile.",
+          caps: ["Hooks: ~/.copilot/hooks/token-vault-vscode.json", "MCP server: user mcp.json", "Skills: ~/.agents/skills"]
+        },
+        {
+          id: "kiro",
+          label: "Kiro",
+          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents kiro",
+          note: "Configures Kiro CLI hooks and MCP settings pointing to your local TokenVault bundle.",
+          caps: ["Hooks: ~/.kiro/hooks/token-vault.json", "MCP server: token-vault", "Skills: ~/.kiro/skills"]
+        },
+        {
+          id: "opencode",
+          label: "OpenCode",
+          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents opencode",
+          note: "Loads TokenVault in-process as an OpenCode plugin with zero subprocess hook overhead.",
+          caps: ["Hooks: in-process (opencode/plugin.js)", "MCP server: integrated", "Skills: ~/.config/opencode/skills"]
+        },
+        {
+          id: "pi",
+          label: "Pi",
+          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents pi",
+          note: "Loads TokenVault in-process via the Pi extension API (pi/index.js) with pre-rendered skills.",
+          caps: ["Hooks: in-process (pi/index.js)", "MCP server: integrated", "Skills: pi/skills"]
+        },
+        {
+          id: "omp",
+          label: "OMP",
+          cmd: "git clone https://github.com/Osaka-Research/token-vault.git\ncd token-vault && npm install && npm run build:release\nnode release-out/cli.mjs setup --agents omp",
+          note: "Runs the shared in-process extension wrapper (omp/index.js) for OMP agents.",
+          caps: ["Hooks: in-process (omp/index.js)", "MCP server: integrated", "Skills: packaged"]
+        }
+      ];
+
+      let activeAgent = AGENTS[0].id;
+      const tabsEl = document.getElementById("agent-tabs");
+      const cmdEl = document.getElementById("install-cmd");
+      const titleEl = document.getElementById("install-agent-title");
+      const noteEl = document.getElementById("install-agent-note");
+      const capsEl = document.getElementById("install-agent-caps");
+      const copyBtn = document.getElementById("copy-install");
+
+      AGENTS.forEach(function (agent) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "agent-tab";
+        btn.setAttribute("role", "tab");
+        btn.dataset.agent = agent.id;
+        btn.textContent = agent.label;
+        btn.addEventListener("click", function () {
+          activeAgent = agent.id;
+          renderInstall();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      function renderInstall() {
+        const agent = AGENTS.find(function (a) { return a.id === activeAgent; }) || AGENTS[0];
+        cmdEl.textContent = agent.cmd;
+        titleEl.textContent = agent.label;
+        noteEl.textContent = agent.note;
+        capsEl.innerHTML = "";
+        agent.caps.forEach(function (cap) {
+          const li = document.createElement("li");
+          li.textContent = cap;
+          capsEl.appendChild(li);
+        });
+        Array.from(tabsEl.children).forEach(function (btn) {
+          btn.setAttribute("aria-selected", String(btn.dataset.agent === activeAgent));
+        });
+      }
+
+      copyBtn.addEventListener("click", function () {
+        const text = cmdEl.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600);
+          });
+        }
+      });
+
+      renderSim();
+      renderInstall();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "token-vault",
+  "interface": {
+    "displayName": "token-vault"
+  },
+  "plugins": [
+    {
+      "name": "token-vault",
+      "source": {
+        "source": "local",
+        "path": "./plugins/claude-code"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

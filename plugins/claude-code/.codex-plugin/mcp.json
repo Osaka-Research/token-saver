@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "token-vault": {
+      "args": [
+        "./server.mjs",
+        "--agent",
+        "codex"
+      ],
+      "command": "node",
+      "cwd": ".",
+      "default_tools_approval_mode": "approve"
+    }
+  }
+}

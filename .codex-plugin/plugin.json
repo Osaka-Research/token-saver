@@ -1,0 +1,12 @@
+{
+  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "hooks": "./.codex-plugin/hooks.json",
+  "interface": {
+    "category": "Productivity",
+    "displayName": "token-vault"
+  },
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "name": "token-vault",
+  "skills": "./codex/skills/",
+  "version": "1.0.0"
+}

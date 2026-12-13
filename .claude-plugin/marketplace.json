@@ -1,0 +1,42 @@
+{
+  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "name": "token-vault",
+  "owner": {
+    "name": "token-vault"
+  },
+  "plugins": [
+    {
+      "author": {
+        "name": "Osaka Research (derived from Mert Koseoglu / context-mode)",
+        "url": "https://osaka-research.github.io/token-vault/"
+      },
+      "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+      "name": "token-vault",
+      "source": "./plugins/claude-code",
+      "version": "1.0.0",
+      "keywords": [
+        "claude-code",
+        "codex",
+        "gemini-cli",
+        "qwen-code",
+        "copilot-cli",
+        "vscode",
+        "opencode",
+        "pi",
+        "kiro",
+        "zcode",
+        "omp",
+        "mcp",
+        "context-window",
+        "token-vault",
+        "osaka-research",
+        "sandbox",
+        "fts5",
+        "pi-package"
+      ]
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "TokenVault by Osaka Research — local context window engine for 11 coding agents. Sandboxed execution, SQLite FTS5 search, session continuity.",
+  "hooks": "hooks/qwen.json",
+  "mcpServers": {
+    "token-vault": {
+      "args": [
+        "${extensionPath}${/}plugins/claude-code/server.mjs",
+        "--agent",
+        "qwen"
+      ],
+      "command": "node"
+    }
+  },
+  "name": "token-vault",
+  "version": "1.0.0"
+}
