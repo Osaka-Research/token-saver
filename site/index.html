@@ -46,10 +46,11 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
 
     body {
       margin: 0;
+      overflow-x: clip;
       background: var(--paper);
       color: var(--ink);
       font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -349,10 +350,13 @@
     .flow-stage {
       padding: 18px 16px 14px;
       background: radial-gradient(circle at 50% 0%, #EFF6FF 0%, #FFFFFF 68%);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .flow-svg {
       width: 100%;
+      min-width: 620px;
       height: auto;
       display: block;
     }
@@ -701,9 +705,63 @@
     }
 
     @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .nav-bar { height: 52px; }
       .nav-links a:not(.nav-cta) { display: none; }
-      .donut-row { grid-template-columns: 1fr; justify-items: center; }
-      .donut-stats { width: 100%; }
+      .hero { padding: 24px 0 36px; }
+      .hero-head { gap: 14px; margin-bottom: 16px; }
+      .hero-head h1 { font-size: 28px; line-height: 1.08; }
+      .hero-sub { font-size: 14.5px; }
+      .hero-pills { gap: 6px; }
+      .stat-pill { padding: 4px 9px; font-size: 12px; }
+      .stat-pill strong { font-size: 13.5px; }
+
+      /* Single-row swipeable agent & workload tabs so install command stays above the fold */
+      .agent-tabs,
+      .workload-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 10px;
+      }
+      .agent-tabs::-webkit-scrollbar,
+      .workload-pills::-webkit-scrollbar { display: none; }
+      .agent-tab,
+      .workload-pill {
+        flex-shrink: 0;
+        min-height: 36px;
+        padding: 6px 11px;
+      }
+
+      .install-code-wrap { padding: 12px 14px; }
+      .install-code-wrap pre {
+        font-size: 12.5px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .install-actions {
+        padding: 10px 14px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .copy-btn { min-height: 36px; }
+
+      .flow-bar { padding: 10px 12px; gap: 8px; }
+      .flow-badge { font-size: 11.5px; }
+      .flow-stage { padding: 12px 10px; }
+      .flow-pane { padding: 12px; }
+      .pane-pre { font-size: 11.5px; white-space: pre-wrap; word-break: break-word; }
+
+      section.block { padding: 34px 0; }
+      .chart-card { padding: 14px; }
+      .donut-row { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+      .donut-stats { width: 100%; gap: 8px; }
+      .mini-stat { padding: 8px 6px; text-align: center; }
+      .mini-stat strong { font-size: 15px; }
+      .mini-stat span { font-size: 10.5px; }
+      .tool-tile { padding: 12px; }
+      footer { padding: 24px 0 36px; font-size: 12.5px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
