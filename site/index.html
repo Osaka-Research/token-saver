@@ -1103,18 +1103,18 @@
     (function () {
       // 11-Agent Top Install Bar
       const AGENTS = [
-        { id: "all", label: "All agents (1 command)", cmd: "npx osaka-token-saver setup", caps: ["Auto-detects all 11", "Hooks", "MCP", "Skills"] },
+        { id: "all", label: "All agents (1 command)", cmd: "npx agent-token-saver setup", caps: ["Auto-detects all 11", "Hooks", "MCP", "Skills"] },
         { id: "claude-code", label: "Claude Code", cmd: "claude plugin marketplace add Osaka-Research/token-saver\nclaude plugin install token-saver@token-saver", caps: ["Hooks", "MCP", "Skills"] },
         { id: "codex", label: "Codex", cmd: "codex plugin marketplace add Osaka-Research/token-saver\ncodex plugin add token-saver@token-saver", caps: ["Hooks", "MCP", "Skills"] },
         { id: "gemini", label: "Gemini CLI", cmd: "gemini extensions install https://github.com/Osaka-Research/token-saver", caps: ["Hooks", "MCP", "Skills"] },
         { id: "qwen", label: "Qwen Code", cmd: "qwen extensions install https://github.com/Osaka-Research/token-saver:token-saver", caps: ["Hooks", "MCP", "Skills"] },
         { id: "zcode", label: "ZCode", cmd: "zcode plugins marketplace add Osaka-Research/token-saver\nzcode plugins install token-saver@token-saver", caps: ["Hooks", "MCP", "Skills"] },
-        { id: "copilot-cli", label: "Copilot CLI", cmd: "npx osaka-token-saver setup --agents copilot-cli", caps: ["Hooks", "MCP", "Skills"] },
-        { id: "vscode", label: "VS Code", cmd: "npx osaka-token-saver setup --agents vscode", caps: ["Hooks", "MCP", "Skills"] },
-        { id: "kiro", label: "Kiro", cmd: "npx osaka-token-saver setup --agents kiro", caps: ["Hooks", "MCP", "Skills"] },
-        { id: "opencode", label: "OpenCode", cmd: "npx osaka-token-saver setup --agents opencode", caps: ["In-process", "MCP", "Skills"] },
-        { id: "pi", label: "Pi", cmd: "npx osaka-token-saver setup --agents pi", caps: ["In-process", "MCP", "Skills"] },
-        { id: "omp", label: "OMP", cmd: "npx osaka-token-saver setup --agents omp", caps: ["In-process", "MCP", "Skills"] }
+        { id: "copilot-cli", label: "Copilot CLI", cmd: "npx agent-token-saver setup --agents copilot-cli", caps: ["Hooks", "MCP", "Skills"] },
+        { id: "vscode", label: "VS Code", cmd: "npx agent-token-saver setup --agents vscode", caps: ["Hooks", "MCP", "Skills"] },
+        { id: "kiro", label: "Kiro", cmd: "npx agent-token-saver setup --agents kiro", caps: ["Hooks", "MCP", "Skills"] },
+        { id: "opencode", label: "OpenCode", cmd: "npx agent-token-saver setup --agents opencode", caps: ["In-process", "MCP", "Skills"] },
+        { id: "pi", label: "Pi", cmd: "npx agent-token-saver setup --agents pi", caps: ["In-process", "MCP", "Skills"] },
+        { id: "omp", label: "OMP", cmd: "npx agent-token-saver setup --agents omp", caps: ["In-process", "MCP", "Skills"] }
       ];
 
       let activeAgent = AGENTS[0].id;
