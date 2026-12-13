@@ -737,13 +737,12 @@
         <div class="hero-head">
           <div>
             <h1>Save 99% of tokens and context.</h1>
-            <p class="hero-sub">Input: local sandbox + SQLite FTS5 (99.4% smaller). Output: Caveman <code>/ctx-terse</code> mode (~70% fewer reply tokens). 11 agents &middot; Node 24+.</p>
+            <p class="hero-sub">Stops your AI coding agent from reading giant walls of output and writing long fluff. 100% local, zero tracking.</p>
           </div>
           <div class="hero-pills">
-            <span class="stat-pill"><strong>99.4%</strong> input saved</span>
-            <span class="stat-pill"><strong>~70%</strong> output saved</span>
+            <span class="stat-pill"><strong>99%</strong> less input</span>
+            <span class="stat-pill"><strong>~70%</strong> shorter replies</span>
             <span class="stat-pill"><strong>11</strong> agents</span>
-            <span class="stat-pill"><strong>0 B</strong> telemetry</span>
           </div>
         </div>
 
@@ -764,17 +763,17 @@
         <!-- Live Animated Pipeline Visualizer -->
         <div class="flow-card" id="flow">
           <div class="flow-bar">
-            <div class="workload-pills" role="tablist" aria-label="Workload selector">
-              <button class="workload-pill" type="button" role="tab" aria-selected="true" data-w="playwright">Playwright DOM (142 KB)</button>
-              <button class="workload-pill" type="button" role="tab" aria-selected="false" data-w="ci">PR + CI Log (88 KB)</button>
-              <button class="workload-pill" type="button" role="tab" aria-selected="false" data-w="tests">Test Dump (64 KB)</button>
-              <button class="workload-pill" type="button" role="tab" aria-selected="false" data-w="session">Compaction (443 KB)</button>
+            <div class="workload-pills" role="tablist" aria-label="Example workload">
+              <button class="workload-pill" type="button" role="tab" aria-selected="true" data-w="playwright">Web page dump</button>
+              <button class="workload-pill" type="button" role="tab" aria-selected="false" data-w="ci">Build &amp; CI log</button>
+              <button class="workload-pill" type="button" role="tab" aria-selected="false" data-w="tests">Test failures</button>
+              <button class="workload-pill" type="button" role="tab" aria-selected="false" data-w="session">Long chat history</button>
             </div>
-            <span class="flow-badge" id="flow-saved-badge">99.2% saved &middot; 142.8 KB &rarr; 1.2 KB</span>
+            <span class="flow-badge" id="flow-saved-badge">99.2% saved &middot; 35,710 &rarr; 295 tokens</span>
           </div>
 
           <div class="flow-stage">
-            <svg class="flow-svg" viewBox="0 0 1000 180" role="img" aria-label="Animated pipeline showing bulky raw tool output compressed by Token Saver into a tiny context snippet">
+            <svg class="flow-svg" viewBox="0 0 1000 180" role="img" aria-label="Before and after flow showing huge raw output compressed by Token Saver into only what matters">
               <!-- Animated thick amber raw stream -->
               <path d="M 190 90 C 260 90, 275 90, 345 90" stroke="#FDE68A" stroke-width="18" fill="none" stroke-linecap="round" />
               <path class="stream-raw" d="M 190 90 C 260 90, 275 90, 345 90" stroke="#D97706" stroke-width="6" fill="none" />
@@ -783,37 +782,37 @@
               <path d="M 655 90 C 720 90, 740 90, 805 90" stroke="#DBEAFE" stroke-width="8" fill="none" stroke-linecap="round" />
               <path class="stream-clean" d="M 655 90 C 720 90, 740 90, 805 90" stroke="#1D4ED8" stroke-width="3" fill="none" />
 
-              <!-- Node 1: Raw Tool Output -->
+              <!-- Node 1: Before -->
               <rect x="16" y="34" width="174" height="112" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
-              <text x="34" y="64" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#92400E">Raw Tool Output</text>
-              <text id="svg-raw-bytes" x="34" y="92" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="600" fill="#0F172A">142,840 B</text>
-              <text id="svg-raw-tok" x="34" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#B45309">~35,710 tokens</text>
+              <text x="34" y="64" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#92400E">Before (Raw)</text>
+              <text id="svg-raw-tok" x="34" y="92" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="600" fill="#0F172A">35,710 tok</text>
+              <text id="svg-raw-bytes" x="34" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#B45309">142.8 KB wall of text</text>
               <rect x="34" y="124" width="138" height="7" rx="3" fill="#FDE68A" />
-              <rect id="svg-raw-bar" x="34" y="124" width="96" height="7" rx="3" fill="#D97706" />
+              <rect id="svg-raw-bar" x="34" y="124" width="110" height="7" rx="3" fill="#D97706" />
 
-              <!-- Node 2: Token Saver Engine -->
+              <!-- Node 2: Token Saver -->
               <rect class="pulse-ring" x="340" y="20" width="320" height="140" rx="14" fill="none" stroke="#3B82F6" stroke-width="2" />
               <rect x="348" y="28" width="304" height="124" rx="10" fill="#0F172A" stroke="#1D4ED8" stroke-width="2" />
-              <text x="500" y="56" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Token Saver Engine (Local)</text>
+              <text x="500" y="56" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Token Saver (on your device)</text>
 
-              <!-- 3 inner stages -->
+              <!-- 3 simple stages -->
               <rect x="366" y="72" width="82" height="58" rx="6" fill="#1E293B" stroke="#334155" />
-              <text x="407" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#93C5FD">Sandbox</text>
-              <text x="407" y="114" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#94A3B8">Isolate</text>
+              <text x="407" y="96" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#93C5FD">1. Catch</text>
+              <text x="407" y="114" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#94A3B8">Big output</text>
 
               <rect x="459" y="72" width="82" height="58" rx="6" fill="#1E293B" stroke="#334155" />
-              <text x="500" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#93C5FD">FTS5 DB</text>
-              <text x="500" y="114" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#94A3B8">SQLite</text>
+              <text x="500" y="96" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#93C5FD">2. Store</text>
+              <text x="500" y="114" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#94A3B8">Local DB</text>
 
               <rect x="552" y="72" width="82" height="58" rx="6" fill="#1E293B" stroke="#334155" />
-              <text x="593" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#6EE7B7">BM25</text>
-              <text x="593" y="114" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#94A3B8">Top hits</text>
+              <text x="593" y="96" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#6EE7B7">3. Filter</text>
+              <text x="593" y="114" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#94A3B8">Best lines</text>
 
-              <!-- Node 3: Agent Context -->
+              <!-- Node 3: After -->
               <rect x="808" y="34" width="176" height="112" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
-              <text x="826" y="64" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">Agent Context</text>
-              <text id="svg-saved-bytes" x="826" y="92" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="600" fill="#0F172A">1,180 B</text>
-              <text id="svg-saved-tok" x="826" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1D4ED8">~295 tokens</text>
+              <text x="826" y="64" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">After (Sent to AI)</text>
+              <text id="svg-saved-tok" x="826" y="92" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="600" fill="#0F172A">295 tok</text>
+              <text id="svg-saved-bytes" x="826" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1D4ED8">1.2 KB only what matters</text>
               <rect x="826" y="124" width="140" height="7" rx="3" fill="#DBEAFE" />
               <rect id="svg-saved-bar" x="826" y="124" width="6" height="7" rx="3" fill="#1D4ED8" />
             </svg>
@@ -822,14 +821,14 @@
           <div class="flow-split">
             <div class="flow-pane">
               <div class="pane-head">
-                <span class="pane-tag-raw">Raw dump (without Token Saver)</span>
+                <span class="pane-tag-raw">Before: wall of text sent to AI</span>
                 <span id="pane-raw-meta">35,710 tokens</span>
               </div>
               <pre class="pane-pre"><code id="pane-raw-code"></code></pre>
             </div>
             <div class="flow-pane">
               <div class="pane-head">
-                <span class="pane-tag-saved">Token Saver reply (BM25 snippet)</span>
+                <span class="pane-tag-saved">After: only the lines that matter</span>
                 <span id="pane-saved-meta">295 tokens</span>
               </div>
               <pre class="pane-pre"><code id="pane-saved-code"></code></pre>
@@ -1194,12 +1193,12 @@
         const savedTok = Math.round(w.savedB / 4);
 
         document.getElementById("flow-saved-badge").textContent =
-          pct + "% saved · " + (w.rawB / 1000).toFixed(1) + " KB → " + (w.savedB / 1000).toFixed(1) + " KB";
-        document.getElementById("svg-raw-bytes").textContent = w.rawB.toLocaleString("en-US") + " B";
-        document.getElementById("svg-raw-tok").textContent = "~" + rawTok.toLocaleString("en-US") + " tokens";
+          pct + "% saved · " + rawTok.toLocaleString("en-US") + " → " + savedTok.toLocaleString("en-US") + " tokens";
+        document.getElementById("svg-raw-tok").textContent = rawTok.toLocaleString("en-US") + " tok";
+        document.getElementById("svg-raw-bytes").textContent = (w.rawB / 1000).toFixed(1) + " KB wall of text";
         document.getElementById("svg-raw-bar").setAttribute("width", String(w.rawBar));
-        document.getElementById("svg-saved-bytes").textContent = w.savedB.toLocaleString("en-US") + " B";
-        document.getElementById("svg-saved-tok").textContent = "~" + savedTok.toLocaleString("en-US") + " tokens";
+        document.getElementById("svg-saved-tok").textContent = savedTok.toLocaleString("en-US") + " tok";
+        document.getElementById("svg-saved-bytes").textContent = (w.savedB / 1000).toFixed(1) + " KB only what matters";
         document.getElementById("svg-saved-bar").setAttribute("width", String(w.savedBar));
 
         document.getElementById("pane-raw-meta").textContent = rawTok.toLocaleString("en-US") + " tokens";
