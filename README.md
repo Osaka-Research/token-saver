@@ -30,6 +30,14 @@ Coding agents read large files, run test suites, fetch web pages, and dump megab
 
 Requires **Node 24.15.0 or newer**. On Windows, install Git for Windows so shell sandboxes run in Git Bash.
 
+### One Command for All 11 Agents (npm)
+```sh
+npx osaka-token-saver setup
+```
+Automatically detects every installed coding agent on your machine, sets up hooks, MCP server, and `/ctx-terse` skills, and verifies each one.
+
+Or install directly per agent:
+
 ### Claude Code
 ```sh
 claude plugin marketplace add Osaka-Research/token-saver
