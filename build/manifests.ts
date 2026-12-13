@@ -259,10 +259,14 @@ const OUT_PACKAGE_KEYS: readonly string[] = ["bin", "bugs", "description", "engi
 const PI_KEYS: readonly string[] = ["extensions", "skills"];
 const OMP_KEYS: readonly string[] = ["extensions"];
 
+export function expectedBinFor(name: string): JsonObject {
+  return name === SERVER_KEY ? { [SERVER_KEY]: CLI_BUNDLE } : sortKeys({ [name]: CLI_BUNDLE, [SERVER_KEY]: CLI_BUNDLE }) as JsonObject;
+}
+
 export function npmPackageJson(version: string, name: string = NPM_MAIN): JsonObject {
   const meta = devMeta();
   return {
-    name, version, type: "module", bin: { [SERVER_KEY]: CLI_BUNDLE }, engines: { node: NODE_ENGINE },
+    name, version, type: "module", bin: expectedBinFor(name), engines: { node: NODE_ENGINE },
     files: [...OUT_FILES], main: OPENCODE_MAIN, exports: OPENCODE_EXPORTS, pi: { extensions: [PI_EXTENSION], skills: [PI_SKILLS] },
     omp: { extensions: [OMP_EXTENSION] }, description: meta.description, keywords: [...meta.keywords], license: meta.license, homepage: meta.homepage, bugs: meta.bugs, repository: meta.repository,
   };
@@ -279,7 +283,7 @@ export function assertOutPackageJson(pkg: unknown, name: string = NPM_MAIN): voi
   if (obj.name !== name) throw new Error("package.json: name must be " + name);
   if (typeof obj.version !== "string") throw new Error("package.json: version must be a string");
   if (obj.type !== "module") throw new Error("package.json: type must be module");
-  if (JSON.stringify(obj.bin) !== JSON.stringify({ [SERVER_KEY]: CLI_BUNDLE })) throw new Error("package.json: bin must be {" + SERVER_KEY + ": " + CLI_BUNDLE + "}");
+  if (JSON.stringify(obj.bin) !== JSON.stringify(expectedBinFor(name))) throw new Error("package.json: bin must be " + JSON.stringify(expectedBinFor(name)));
   if (JSON.stringify(obj.engines) !== JSON.stringify({ node: NODE_ENGINE })) throw new Error("package.json: engines must be {node: " + NODE_ENGINE + "}");
   if (JSON.stringify(obj.files) !== JSON.stringify(OUT_FILES)) throw new Error("package.json: files must be " + OUT_FILES.join(","));
   if (obj.main !== OPENCODE_MAIN) throw new Error("package.json: main must be " + OPENCODE_MAIN);
