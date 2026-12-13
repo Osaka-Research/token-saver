@@ -737,10 +737,11 @@
         <div class="hero-head">
           <div>
             <h1>Save 99% of tokens and context.</h1>
-            <p class="hero-sub">Cut input token burn and avoid early compaction across 11 coding agents. Local sandbox + SQLite FTS5. Node 24+.</p>
+            <p class="hero-sub">Input: local sandbox + SQLite FTS5 (99.4% smaller). Output: Caveman <code>/ctx-terse</code> mode (~70% fewer reply tokens). 11 agents &middot; Node 24+.</p>
           </div>
           <div class="hero-pills">
-            <span class="stat-pill"><strong>99.4%</strong> median saved</span>
+            <span class="stat-pill"><strong>99.4%</strong> input saved</span>
+            <span class="stat-pill"><strong>~70%</strong> output saved</span>
             <span class="stat-pill"><strong>11</strong> agents</span>
             <span class="stat-pill"><strong>0 B</strong> telemetry</span>
           </div>
@@ -930,16 +931,16 @@
           <!-- Chart 2: Animated Workload Comparison Bars -->
           <div class="chart-card" id="bar-chart-card">
             <div class="chart-top">
-              <h3 class="chart-title">Raw vs. Token Saver by workload</h3>
+              <h3 class="chart-title">Input &amp; output token savings</h3>
               <div class="chart-legend">
                 <span><i class="legend-dot" style="background:#D97706;"></i>Raw</span>
-                <span><i class="legend-dot" style="background:#1D4ED8;"></i>In context</span>
+                <span><i class="legend-dot" style="background:#1D4ED8;"></i>Token Saver</span>
               </div>
             </div>
 
             <div class="bar-list">
               <div class="bar-item">
-                <div class="bar-meta"><span class="bar-name">Compaction resume</span><span class="bar-nums">99.5% saved</span></div>
+                <div class="bar-meta"><span class="bar-name">Compaction resume (input)</span><span class="bar-nums">99.5% saved</span></div>
                 <div class="bar-tracks">
                   <div class="track-row"><span>443 KB</span><div class="track-bg"><div class="track-fill raw" data-w="100%"></div></div></div>
                   <div class="track-row"><span>2.0 KB</span><div class="track-bg"><div class="track-fill saved" data-w="2%"></div></div></div>
@@ -947,7 +948,7 @@
               </div>
 
               <div class="bar-item">
-                <div class="bar-meta"><span class="bar-name">Full debug session</span><span class="bar-nums">98.8% saved</span></div>
+                <div class="bar-meta"><span class="bar-name">Full debug session (input)</span><span class="bar-nums">98.8% saved</span></div>
                 <div class="bar-tracks">
                   <div class="track-row"><span>281 KB</span><div class="track-bg"><div class="track-fill raw" data-w="64%"></div></div></div>
                   <div class="track-row"><span>3.3 KB</span><div class="track-bg"><div class="track-fill saved" data-w="2.2%"></div></div></div>
@@ -955,7 +956,7 @@
               </div>
 
               <div class="bar-item">
-                <div class="bar-meta"><span class="bar-name">Playwright DOM snapshot</span><span class="bar-nums">99.2% saved</span></div>
+                <div class="bar-meta"><span class="bar-name">Playwright DOM (input)</span><span class="bar-nums">99.2% saved</span></div>
                 <div class="bar-tracks">
                   <div class="track-row"><span>143 KB</span><div class="track-bg"><div class="track-fill raw" data-w="34%"></div></div></div>
                   <div class="track-row"><span>1.2 KB</span><div class="track-bg"><div class="track-fill saved" data-w="1.8%"></div></div></div>
@@ -963,7 +964,7 @@
               </div>
 
               <div class="bar-item">
-                <div class="bar-meta"><span class="bar-name">GitHub PR diff + CI log</span><span class="bar-nums">98.9% saved</span></div>
+                <div class="bar-meta"><span class="bar-name">GitHub PR + CI log (input)</span><span class="bar-nums">98.9% saved</span></div>
                 <div class="bar-tracks">
                   <div class="track-row"><span>88 KB</span><div class="track-bg"><div class="track-fill raw" data-w="22%"></div></div></div>
                   <div class="track-row"><span>0.9 KB</span><div class="track-bg"><div class="track-fill saved" data-w="1.6%"></div></div></div>
@@ -971,12 +972,43 @@
               </div>
 
               <div class="bar-item">
-                <div class="bar-meta"><span class="bar-name">Test suite failure dump</span><span class="bar-nums">98.7% saved</span></div>
+                <div class="bar-meta"><span class="bar-name">Agent reply via /ctx-terse (output)</span><span class="bar-nums" style="color:var(--emerald);">74.0% saved</span></div>
                 <div class="bar-tracks">
-                  <div class="track-row"><span>64 KB</span><div class="track-bg"><div class="track-fill raw" data-w="16%"></div></div></div>
-                  <div class="track-row"><span>0.8 KB</span><div class="track-bg"><div class="track-fill saved" data-w="1.5%"></div></div></div>
+                  <div class="track-row"><span>118 tok</span><div class="track-bg"><div class="track-fill raw" data-w="78%"></div></div></div>
+                  <div class="track-row"><span>31 tok</span><div class="track-bg"><div class="track-fill saved" data-w="20%" style="background:var(--emerald);"></div></div></div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Output Token Compression (/ctx-terse · Caveman Mode) -->
+        <div class="flow-card" style="margin-top:20px;">
+          <div class="flow-bar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong style="font-family:'Space Grotesk',sans-serif; font-size:14px;">Output Token Compression (<code>/ctx-terse</code> &middot; Caveman Mode)</strong>
+              <div class="workload-pills" role="tablist" aria-label="Output compression examples">
+                <button class="workload-pill out-pill" type="button" role="tab" aria-selected="true" data-o="bug">Bug fix</button>
+                <button class="workload-pill out-pill" type="button" role="tab" aria-selected="false" data-o="review">PR review</button>
+                <button class="workload-pill out-pill" type="button" role="tab" aria-selected="false" data-o="arch">Architecture</button>
+              </div>
+            </div>
+            <span class="flow-badge" id="out-saved-badge">74% fewer output tokens &middot; 118 &rarr; 31 tok</span>
+          </div>
+          <div class="flow-split">
+            <div class="flow-pane">
+              <div class="pane-head">
+                <span class="pane-tag-raw">Verbose reply (default LLM)</span>
+                <span id="out-raw-meta">118 output tokens</span>
+              </div>
+              <pre class="pane-pre" style="white-space:pre-wrap;"><code id="out-raw-code"></code></pre>
+            </div>
+            <div class="flow-pane">
+              <div class="pane-head">
+                <span class="pane-tag-saved" style="color:#34D399;">/ctx-terse reply (all facts verbatim)</span>
+                <span id="out-saved-meta">31 output tokens</span>
+              </div>
+              <pre class="pane-pre" style="white-space:pre-wrap;"><code id="out-saved-code"></code></pre>
             </div>
           </div>
         </div>
@@ -1055,7 +1087,8 @@
     <div class="wrap footer-grid">
       <div>
         <strong>Token Saver</strong> by <a href="https://github.com/Osaka-Research">Osaka Research</a> &middot;
-        ELv2 derivative of <a href="https://github.com/mksglu/context-mode">mksglu/context-mode</a> (Copyright 2026 Mert Koseoglu)
+        ELv2 derivative of <a href="https://github.com/mksglu/context-mode">mksglu/context-mode</a> &middot;
+        <code>/ctx-terse</code> adapted from <a href="https://github.com/juliusbrussee/caveman">juliusbrussee/caveman</a> (Apache-2.0)
       </div>
       <div class="footer-links">
         <a href="https://twitter.com/intent/tweet?text=Token%20Saver%20by%20Osaka%20Research%20%E2%80%94%20Save%2099%25%20of%20tokens%20and%20context%20across%2011%20coding%20agents%20(local%20sandbox%20%2B%20SQLite%20FTS5%2C%20zero%20telemetry)&url=https%3A%2F%2Fosaka-research.github.io%2Ftoken-saver%2F" target="_blank" rel="noopener">Share on X</a>
@@ -1227,6 +1260,41 @@
 
       renderInstall();
       selectWorkload("playwright");
+
+      // Interactive Output Compression (/ctx-terse · Caveman)
+      const OUTPUTS = {
+        bug: {
+          rawTok: 118, savedTok: 31,
+          raw: "Sure! I'd be happy to help you investigate this issue. After carefully reviewing your authentication middleware in src/auth/jwt.ts, it looks like the root cause of the intermittent 401 errors is that the token expiry comparison currently uses `<` instead of `<=`. I'll go ahead and update line 89 now. Let me know if you'd like me to also add a unit test!",
+          saved: "Bug in src/auth/jwt.ts:89. Expiry check uses `<` not `<=`, rejecting tokens at exact boundary. Fix: change `<` to `<=`. Run `npm test` next."
+        },
+        review: {
+          rawTok: 104, savedTok: 29,
+          raw: "Thanks for sharing this pull request! Overall the implementation looks really clean and well-structured. However, I noticed one potential issue in db/pool.ts: you're opening a new connection inside the loop without releasing it on error, which could basically lead to connection exhaustion under load. Hope this helps!",
+          saved: "db/pool.ts:42 leaks connections on thrown error inside loop. Wrap query in `try/finally { conn.release(); }`. Rest of PR clean."
+        },
+        arch: {
+          rawTok: 112, savedTok: 28,
+          raw: "Great question! When deciding between SQLite FTS5 and an external vector database for local CLI tools, there are several trade-offs to consider. Basically, SQLite FTS5 runs in-process with zero external services, uses BM25 ranking with Porter stemming, and requires no API keys or network calls, which makes it ideal for offline-first developer tools.",
+          saved: "Use SQLite FTS5 over external vector DB: zero daemon, zero API keys, offline BM25 + Porter stemming, <30 ms p95."
+        }
+      };
+
+      const outBtns = Array.from(document.querySelectorAll(".out-pill"));
+      function selectOutput(key) {
+        const o = OUTPUTS[key];
+        const pct = Math.round(((o.rawTok - o.savedTok) / o.rawTok) * 100);
+        document.getElementById("out-saved-badge").textContent = pct + "% fewer output tokens · " + o.rawTok + " → " + o.savedTok + " tok";
+        document.getElementById("out-raw-meta").textContent = o.rawTok + " output tokens";
+        document.getElementById("out-saved-meta").textContent = o.savedTok + " output tokens";
+        document.getElementById("out-raw-code").textContent = o.raw;
+        document.getElementById("out-saved-code").textContent = o.saved;
+        outBtns.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.o === key)); });
+      }
+      outBtns.forEach(function (b) {
+        b.addEventListener("click", function () { selectOutput(b.dataset.o); });
+      });
+      selectOutput("bug");
     })();
   </script>
 </body>

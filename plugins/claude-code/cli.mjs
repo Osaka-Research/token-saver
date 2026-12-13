@@ -8620,7 +8620,7 @@ var INSTRUCTION_FILES = Object.freeze([
 function configEdits(c3) {
   return [[c3.key, c3.value], ...c3.also ?? []];
 }
-var COMMAND_SKILLS = Object.freeze(["ctx-doctor", "ctx-stats", "ctx-upgrade"]);
+var COMMAND_SKILLS = Object.freeze(["ctx-doctor", "ctx-stats", "ctx-upgrade", "ctx-terse"]);
 var SKILL_FILE = "SKILL.md";
 var CODEX_CONFIG_FILE = "config.toml";
 var CODEX_HOME_ENV2 = "CODEX_HOME";

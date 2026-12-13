@@ -56,7 +56,7 @@ export type HookInstall =
 export interface SkillFile { name: string; src: string; file: string; }
 export type SkillInstall = { kind: "dir"; dir: string; files: SkillFile[]; prefixes: readonly string[] } | { kind: "package"; via: string };
 
-export const COMMAND_SKILLS: readonly string[] = Object.freeze(["ctx-doctor", "ctx-stats", "ctx-upgrade"]);
+export const COMMAND_SKILLS: readonly string[] = Object.freeze(["ctx-doctor", "ctx-stats", "ctx-upgrade", "ctx-terse"]);
 export const SKILLS_DIR = "skills";
 export const SKILL_FILE = "SKILL.md";
 const CODEX_CONFIG_FILE = "config.toml";

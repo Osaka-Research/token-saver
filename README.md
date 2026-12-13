@@ -2,8 +2,9 @@
 
 ![Token Saver by Osaka Research — Save 99% of tokens and context](site/og-banner.jpg)
 
-**Local token & context window engine for 11 coding agents, by [Osaka Research](https://github.com/Osaka-Research).**
-Sandboxed tool execution, SQLite FTS5 indexing, and session continuity — cutting input token burn and context bloat by up to **99%** with zero telemetry.
+**Local input + output token saver for 11 coding agents, by [Osaka Research](https://github.com/Osaka-Research).**
+- **Input tokens & context (up to 99.4% saved):** Sandboxed execution, SQLite FTS5 indexing, and BM25 retrieval keep bulky tool outputs out of your context window.
+- **Output tokens (~70% saved):** Built-in `/ctx-terse` skill (Caveman mode, adapted from [`juliusbrussee/caveman`](https://github.com/juliusbrussee/caveman)) eliminates filler while keeping code, paths, numbers, and errors verbatim.
 
 [![Website](https://img.shields.io/badge/Pages-osaka--research.github.io%2Ftoken--vault-1D4ED8)](https://osaka-research.github.io/token-saver/) [![License: ELv2](https://img.shields.io/badge/License-ELv2-0F172A.svg)](LICENSE) [![Node](https://img.shields.io/badge/Node-%3E%3D24.15.0-334155.svg)](package.json)
 

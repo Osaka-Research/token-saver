@@ -10,6 +10,14 @@
 
 See [LICENSE](../LICENSE) and [NOTICE.md](../NOTICE.md) for full license terms and modification notice.
 
+## Output Token Compression: `juliusbrussee/caveman`
+
+Token Saver's `/ctx-terse` skill and terse-output instructions are adapted from [`juliusbrussee/caveman`](https://github.com/juliusbrussee/caveman).
+
+- **Repository:** https://github.com/juliusbrussee/caveman
+- **License:** Apache License 2.0 — Copyright 2026 Julius Brussee
+- **Author:** Julius Brussee
+
 ---
 
 ## Upstream Skill Credits

@@ -1,7 +1,9 @@
 # Token Saver
 
-**Local context window engine for 11 coding agents, by [Osaka Research](https://github.com/Osaka-Research).**
-Sandboxed tool execution, SQLite FTS5 indexing, and session continuity — keeping bulky tool output out of your agent's context window with up to **99% fewer bytes** in context and zero telemetry.
+![Token Saver by Osaka Research — Save 99% of tokens and context](https://raw.githubusercontent.com/Osaka-Research/token-saver/v1.0.0/site/og-banner.jpg)
+
+**Local token & context window engine for 11 coding agents, by [Osaka Research](https://github.com/Osaka-Research).**
+Sandboxed tool execution, SQLite FTS5 indexing, and session continuity — cutting input token burn and context bloat by up to **99%** with zero telemetry.
 
 [![Website](https://img.shields.io/badge/Pages-osaka--research.github.io%2Ftoken--vault-1D4ED8)](https://osaka-research.github.io/token-saver/) [![License: ELv2](https://img.shields.io/badge/License-ELv2-0F172A.svg)](https://github.com/Osaka-Research/token-saver/blob/v1.0.0/LICENSE) [![Node](https://img.shields.io/badge/Node-%3E%3D24.15.0-334155.svg)](https://github.com/Osaka-Research/token-saver/blob/v1.0.0/package.json)
 
