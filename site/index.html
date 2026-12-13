@@ -165,32 +165,40 @@
 
     /* Hero */
     .hero {
-      padding: 64px 0 72px;
+      padding: 44px 0 56px;
       border-bottom: 1px solid var(--line);
+    }
+
+    .hero-top {
+      max-width: 72ch;
+      margin-bottom: 24px;
+    }
+
+    .hero-top h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(34px, 4.4vw, 50px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+
+    .hero-top p {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .hero-install {
+      margin-bottom: 32px;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
-      gap: 48px;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+      gap: 36px;
       align-items: start;
-    }
-
-    .hero-copy h1 {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(36px, 4.6vw, 54px);
-      line-height: 1.06;
-      letter-spacing: -0.035em;
-      margin: 0 0 20px;
-      color: var(--ink);
-    }
-
-    .hero-copy p {
-      font-size: 18px;
-      line-height: 1.55;
-      color: var(--muted);
-      margin: 0 0 28px;
-      max-width: 48ch;
     }
 
     .hero-actions {
@@ -780,93 +788,18 @@
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
+    <section class="hero" id="install">
+      <div class="wrap">
+        <div class="hero-top">
           <h1>Keep tool bloat out of your agent's context window.</h1>
           <p>
-            Token Saver is a local-first MCP server and hook engine from Osaka Research.
-            It runs noisy commands in an isolated sandbox, indexes full outputs in SQLite FTS5,
-            and returns only the snippets your coding agent actually asks for.
-          </p>
-          <div class="hero-actions">
-            <a class="btn-primary" href="#install">Install for your agent</a>
-            <a class="btn-secondary" href="https://github.com/Osaka-Research/token-saver">Inspect source</a>
-          </div>
-          <div class="hero-facts">
-            <div>
-              <div class="fact-val">99.4%</div>
-              <div class="fact-label">Median bytes saved</div>
-            </div>
-            <div>
-              <div class="fact-val">11</div>
-              <div class="fact-label">Coding agents</div>
-            </div>
-            <div>
-              <div class="fact-val">0 B</div>
-              <div class="fact-label">Telemetry sent</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sim-panel" aria-label="Interactive Token Saver compression simulator">
-          <div class="sim-header">
-            <span class="sim-title">Context Window Simulator</span>
-            <div class="mode-switch" role="group" aria-label="Context mode toggle">
-              <button class="mode-btn" id="btn-vault" type="button" aria-pressed="true">Token Saver FTS5</button>
-              <button class="mode-btn raw-active" id="btn-raw" type="button" aria-pressed="false">Raw tool output</button>
-            </div>
-          </div>
-
-          <div class="sim-scenarios" role="tablist" aria-label="Tool output workloads">
-            <button class="scenario-btn" type="button" role="tab" aria-selected="true" data-scenario="playwright">
-              <span class="scenario-name">Playwright DOM snapshot</span>
-              <span class="scenario-meta">142,840 B raw &middot; 1,180 B saved</span>
-            </button>
-            <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="ci">
-              <span class="scenario-name">GitHub PR diff + CI log</span>
-              <span class="scenario-meta">88,420 B raw &middot; 940 B saved</span>
-            </button>
-            <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="tests">
-              <span class="scenario-name">Test suite failure dump</span>
-              <span class="scenario-meta">64,190 B raw &middot; 820 B saved</span>
-            </button>
-            <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="session">
-              <span class="scenario-name">Post-compaction resume</span>
-              <span class="scenario-meta">442,893 B raw &middot; 2,019 B saved</span>
-            </button>
-          </div>
-
-          <div class="sim-meter-block">
-            <div class="meter-row">
-              <span class="meter-numbers" id="sim-bytes">1,180 B (~295 tokens)</span>
-              <span class="meter-badge" id="sim-badge">99.2% saved</span>
-            </div>
-            <div class="meter-track" aria-hidden="true">
-              <div class="meter-fill" id="sim-fill"></div>
-            </div>
-            <div class="meter-caption">
-              <span id="sim-status">Indexed in ~/.token-saver/projects/.../context.db</span>
-              <span id="sim-pct">0.15% of 200K window</span>
-            </div>
-          </div>
-
-          <pre class="sim-output"><code id="sim-code"></code></pre>
-        </div>
-      </div>
-    </section>
-
-    <section class="block" id="install">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Install in one command</h2>
-          <p>
-            Requires Node 24.15.0 or newer (uses built-in <code>node:sqlite</code> with FTS5).
-            Pick your coding agent below to copy its native install and verification commands.
+            Local-first MCP server and hook engine from Osaka Research. Runs noisy commands in an
+            isolated sandbox, indexes outputs in SQLite FTS5, and returns only matched snippets.
+            Requires Node 24.15.0+.
           </p>
         </div>
 
-        <div class="install-shell">
+        <div class="install-shell hero-install">
           <div class="agent-tabs" role="tablist" aria-label="Supported coding agents" id="agent-tabs"></div>
           <div class="install-body">
             <div class="code-box">
@@ -878,6 +811,74 @@
               <p id="install-agent-note"></p>
               <ul id="install-agent-caps"></ul>
             </div>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <div class="hero-facts" style="border-top:0; padding-top:0; margin-bottom:24px;">
+              <div>
+                <div class="fact-val">99.4%</div>
+                <div class="fact-label">Median bytes saved</div>
+              </div>
+              <div>
+                <div class="fact-val">11</div>
+                <div class="fact-label">Coding agents</div>
+              </div>
+              <div>
+                <div class="fact-val">0 B</div>
+                <div class="fact-label">Telemetry sent</div>
+              </div>
+            </div>
+            <div class="hero-actions" style="margin-bottom:0;">
+              <a class="btn-primary" href="https://github.com/Osaka-Research/token-saver">Inspect source on GitHub</a>
+              <a class="btn-secondary" href="#how-it-works">How it works</a>
+            </div>
+          </div>
+
+          <div class="sim-panel" aria-label="Interactive Token Saver compression simulator">
+            <div class="sim-header">
+              <span class="sim-title">Context Window Simulator</span>
+              <div class="mode-switch" role="group" aria-label="Context mode toggle">
+                <button class="mode-btn" id="btn-vault" type="button" aria-pressed="true">Token Saver FTS5</button>
+                <button class="mode-btn raw-active" id="btn-raw" type="button" aria-pressed="false">Raw tool output</button>
+              </div>
+            </div>
+
+            <div class="sim-scenarios" role="tablist" aria-label="Tool output workloads">
+              <button class="scenario-btn" type="button" role="tab" aria-selected="true" data-scenario="playwright">
+                <span class="scenario-name">Playwright DOM snapshot</span>
+                <span class="scenario-meta">142,840 B raw &middot; 1,180 B saved</span>
+              </button>
+              <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="ci">
+                <span class="scenario-name">GitHub PR diff + CI log</span>
+                <span class="scenario-meta">88,420 B raw &middot; 940 B saved</span>
+              </button>
+              <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="tests">
+                <span class="scenario-name">Test suite failure dump</span>
+                <span class="scenario-meta">64,190 B raw &middot; 820 B saved</span>
+              </button>
+              <button class="scenario-btn" type="button" role="tab" aria-selected="false" data-scenario="session">
+                <span class="scenario-name">Post-compaction resume</span>
+                <span class="scenario-meta">442,893 B raw &middot; 2,019 B saved</span>
+              </button>
+            </div>
+
+            <div class="sim-meter-block">
+              <div class="meter-row">
+                <span class="meter-numbers" id="sim-bytes">1,180 B (~295 tokens)</span>
+                <span class="meter-badge" id="sim-badge">99.2% saved</span>
+              </div>
+              <div class="meter-track" aria-hidden="true">
+                <div class="meter-fill" id="sim-fill"></div>
+              </div>
+              <div class="meter-caption">
+                <span id="sim-status">Indexed in ~/.token-saver/projects/.../context.db</span>
+                <span id="sim-pct">0.15% of 200K window</span>
+              </div>
+            </div>
+
+            <pre class="sim-output"><code id="sim-code"></code></pre>
           </div>
         </div>
       </div>
